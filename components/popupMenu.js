@@ -5,20 +5,20 @@ const MenuItemType = {
 }
 
 /**
- * @description 弹出菜单类 - 用于创建和管理弹出菜单
+ * @description 彈出菜單類 - 用於創建和管理彈出菜單
  */
 export class PopupMenu {
     ItemType = MenuItemType
     /**
-     * 静态属性，用于存储当前活动的 PopupMenu 实例，使其在全局范围内作为单例使用
+     * 靜態屬性，用於存儲當前活動的 PopupMenu 實例，使其在全局範圍內作為單例使用
      * @type {null}
      */
     static instance = null;
 
     /**
-     * 构造函数
-     * @param {object} [options] - 可选配置项
-     * @param {boolean} [options.lasting=false] - 是否持久化，为 true 时点击外部或菜单项点击后不销毁实例，只隐藏
+     * 構造函數
+     * @param {object} [options] - 可選配置項
+     * @param {boolean} [options.lasting=false] - 是否持久化，為 true 時點擊外部或菜單項點擊後不銷燬實例，只隱藏
      */
     constructor(options = {}) {
         if (PopupMenu.instance) {
@@ -39,7 +39,7 @@ export class PopupMenu {
     add(html, event, type = MenuItemType.normal) {
         const index = this.menuItems.length;
         this.menuItems.push({ html, event, type });
-        this.menuItemIndexMap.set(html, index); // 存储 HTML 内容与索引的映射
+        this.menuItemIndexMap.set(html, index); // 存儲 HTML 內容與索引的映射
     }
 
     renderMenu() {
@@ -61,7 +61,7 @@ export class PopupMenu {
 
             this.menuContainer.appendChild(menuItem);
 
-            // 存储菜单项元素与索引的映射
+            // 存儲菜單項元素與索引的映射
             this.menuItemIndexMap.set(menuItem, index);
         });
 
@@ -69,13 +69,13 @@ export class PopupMenu {
     }
 
     /**
-     * 显示菜单
-     * @param {number} x - 菜单显示的横坐标 (相对于父元素)
-     * @param {number} y - 菜单显示的纵坐标 (相对于父元素)
-     * @returns {Promise} 返回一个 Promise，在菜单关闭时 resolve
+     * 顯示菜單
+     * @param {number} x - 菜單顯示的橫座標 (相對於父元素)
+     * @param {number} y - 菜單顯示的縱座標 (相對於父元素)
+     * @returns {Promise} 返回一個 Promise，在菜單關閉時 resolve
      */
     async show(x = 0, y = 0) {
-        // 清理之前的关闭 Promise
+        // 清理之前的關閉 Promise
         if (this._closePromise) {
             this._closeResolver?.();
             this._closePromise = null;
@@ -87,7 +87,7 @@ export class PopupMenu {
         this.popupContainer.style.display = 'block';
         this.popupContainer.style.zIndex = '9999';
 
-        // 创建新的 Promise 用于跟踪关闭事件
+        // 創建新的 Promise 用於跟蹤關閉事件
         this._closePromise = new Promise((resolve) => {
             this._closeResolver = resolve;
         });
@@ -100,21 +100,21 @@ export class PopupMenu {
     }
 
     /**
-     * 隐藏菜单
+     * 隱藏菜單
      */
     hide() {
         this.cancelFrameUpdate();
         this.popupContainer.style.display = 'none';
         document.removeEventListener('click', this.handleClickOutside.bind(this));
 
-        // 触发关闭 Promise 的 resolve
+        // 觸發關閉 Promise 的 resolve
         this._closeResolver?.();
         this._closePromise = null;
         this._closeResolver = null;
     }
 
     /**
-     * 销毁菜单
+     * 銷燬菜單
      */
     destroy() {
         this.cancelFrameUpdate();
@@ -123,7 +123,7 @@ export class PopupMenu {
             this.popupContainer.parentNode.removeChild(this.popupContainer);
         }
 
-        // 触发关闭 Promise 的 resolve
+        // 觸發關閉 Promise 的 resolve
         this._closeResolver?.();
         this._closePromise = null;
         this._closeResolver = null;
@@ -132,7 +132,7 @@ export class PopupMenu {
     #init(options) {
         this.menuItems = [];
         this.lasting = options.lasting === true;
-        this.menuItemIndexMap = new Map();      // 使用 Map 存储菜单项与其索引的映射关系
+        this.menuItemIndexMap = new Map();      // 使用 Map 存儲菜單項與其索引的映射關係
 
         this.popupContainer = document.createElement('div');
         this.popupContainer.style.position = 'absolute';
@@ -169,7 +169,7 @@ export class PopupMenu {
     handleMenuItemClick(event) {
         const menuItemElement = event.target.closest('.dynamic-popup-menu-item');
         if (menuItemElement) {
-            // 直接从 Map 中获取索引
+            // 直接從 Map 中獲取索引
             const index = this.menuItemIndexMap.get(menuItemElement);
             if (index !== undefined && this.menuItems[index].event) {
                 this.menuItems[index].event(event);
@@ -183,7 +183,7 @@ export class PopupMenu {
     }
 
     /**
-     * 处理点击菜单外部区域，用于关闭菜单
+     * 處理點擊菜單外部區域，用於關閉菜單
      * @param {MouseEvent} event
      */
     handleClickOutside(event) {
@@ -197,19 +197,19 @@ export class PopupMenu {
     }
 
     frameUpdate(callback) {
-        // 清理现有的动画循环
+        // 清理現有的動畫循環
         this.cancelFrameUpdate();
 
-        // 只在菜单显示时启动动画循环
+        // 只在菜單顯示時啟動動畫循環
         if (this.popupContainer.style.display !== 'none') {
             const updateLoop = (timestamp) => {
-                // 如果菜单被隐藏，停止循环
+                // 如果菜單被隱藏，停止循環
                 if (this.popupContainer.style.display === 'none') {
                     this.cancelFrameUpdate();
                     return;
                 }
 
-                callback(this, timestamp); // 添加 timestamp 参数以便更精确的动画控制
+                callback(this, timestamp); // 添加 timestamp 參數以便更精確的動畫控制
                 this._frameUpdateId = requestAnimationFrame(updateLoop);
             };
 

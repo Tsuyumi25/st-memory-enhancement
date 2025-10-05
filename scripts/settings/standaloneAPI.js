@@ -4,22 +4,22 @@ import LLMApiService from "../../services/llmApi.js";
 import {PopupConfirm} from "../../components/popupConfirm.js";
 
 let loadingToast = null;
-let currentApiKeyIndex = 0;// 用于记录当前使用的API Key的索引
+let currentApiKeyIndex = 0;// 用於記錄當前使用的API Key的索引
 
 
 /**
  * 加密
- * @param {*} rawKey - 原始密钥
- * @param {*} deviceId - 设备ID
- * @returns {string} 加密后的字符串
+ * @param {*} rawKey - 原始密鑰
+ * @param {*} deviceId - 設備ID
+ * @returns {string} 加密後的字符串
  */
 export function encryptXor(rawKey, deviceId) {
-    // 处理多个逗号分隔的API Key
+    // 處理多個逗號分隔的API Key
     const keys = rawKey.split(',').map(k => k.trim()).filter(k => k.trim().length > 0);
     const uniqueKeys = [...new Set(keys)];
     const uniqueKeyString = uniqueKeys.join(',');
 
-    // 如果有重复Key，返回去重数量和加密后的Key
+    // 如果有重複Key，返回去重數量和加密後的Key
     if (keys.length !== uniqueKeys.length) {
         return {
             encrypted: Array.from(uniqueKeyString).map((c, i) =>
@@ -29,7 +29,7 @@ export function encryptXor(rawKey, deviceId) {
         };
     }
 
-    // 没有重复Key时直接返回加密结果
+    // 沒有重複Key時直接返回加密結果
     return Array.from(uniqueKeyString).map((c, i) =>
         c.charCodeAt(0) ^ deviceId.charCodeAt(i % deviceId.length)
     ).map(c => c.toString(16).padStart(2, '0')).join('');
@@ -38,16 +38,16 @@ export function encryptXor(rawKey, deviceId) {
 export function processApiKey(rawKey, deviceId) {
     try {
         const keys = rawKey.split(',').map(k => k.trim()).filter(k => k.trim().length > 0);
-        const invalidKeysCount = rawKey.split(',').length - keys.length; // 计算无效Key的数量
+        const invalidKeysCount = rawKey.split(',').length - keys.length; // 計算無效Key的數量
         const encryptedResult = encryptXor(rawKey, deviceId);
         const totalKeys = rawKey.split(',').length;
-        const remainingKeys = totalKeys - (encryptedResult.duplicatesRemoved || 0); // 剩余去掉无效和重复之后Key的数量
+        const remainingKeys = totalKeys - (encryptedResult.duplicatesRemoved || 0); // 剩餘去掉無效和重複之後Key的數量
 
-        let message = `已更新API Key，共${remainingKeys}个Key`;
+        let message = `已更新API Key，共${remainingKeys}個Key`;
         if(totalKeys - remainingKeys > 0 || invalidKeysCount > 0){
             const removedParts = [];
-            if (totalKeys - remainingKeys > 0) removedParts.push(`${totalKeys - remainingKeys}个重复Key`);
-            if (invalidKeysCount > 0) removedParts.push(`${invalidKeysCount}个空值`);
+            if (totalKeys - remainingKeys > 0) removedParts.push(`${totalKeys - remainingKeys}個重複Key`);
+            if (invalidKeysCount > 0) removedParts.push(`${invalidKeysCount}個空值`);
             message += `（已去除${removedParts.join('，')}）`;
         }
         return {
@@ -60,7 +60,7 @@ export function processApiKey(rawKey, deviceId) {
             message: message,
         }
     } catch (error) {
-        console.error('API Key 处理失败:', error);
+        console.error('API Key 處理失敗:', error);
         throw error;
     }
 }
@@ -68,7 +68,7 @@ export function processApiKey(rawKey, deviceId) {
 
 /**
  * API KEY解密
- * @returns {Promise<string|null>} 解密后的API密钥
+ * @returns {Promise<string|null>} 解密後的API密鑰
  */
 export async function getDecryptedApiKey() { // Export this function
     try {
@@ -78,7 +78,7 @@ export async function getDecryptedApiKey() { // Export this function
 
         return await decryptXor(encrypted, deviceId);
     } catch (error) {
-        console.error('API Key 解密失败:', error);
+        console.error('API Key 解密失敗:', error);
         return null;
     }
 }
@@ -86,8 +86,8 @@ export async function getDecryptedApiKey() { // Export this function
 /**
  * 解密
  * @param {string} encrypted - 加密字符串
- * @param {string} deviceId - 设备ID
- * @returns {string|null} 解密后的字符串，如果解密失败则返回null
+ * @param {string} deviceId - 設備ID
+ * @returns {string|null} 解密後的字符串，如果解密失敗則返回null
  */
 async function decryptXor(encrypted, deviceId) {
     try {
@@ -98,15 +98,15 @@ async function decryptXor(encrypted, deviceId) {
             b ^ deviceId.charCodeAt(i % deviceId.length)
         ));
     } catch(e) {
-        console.error('解密失败:', e);
+        console.error('解密失敗:', e);
         return null;
     }
 }
 
 async function createLoadingToast(isUseMainAPI = true, isSilent = false) {
     if (isSilent) {
-        // 在静默模式下，不显示弹窗，直接模拟“后台继续”
-        // 返回 false，因为 PopupConfirm 中“后台继续”按钮（cancelBtn）返回 false
+        // 在靜默模式下，不顯示彈窗，直接模擬“後臺繼續”
+        // 返回 false，因為 PopupConfirm 中“後臺繼續”按鈕（cancelBtn）返回 false
         return Promise.resolve(false);
     }
     loadingToast?.close()
@@ -114,17 +114,17 @@ async function createLoadingToast(isUseMainAPI = true, isSilent = false) {
     return await loadingToast.show(
         isUseMainAPI
             ? '正在使用【主API】重新生成完整表格...'
-            : '正在使用【自定义API】重新生成完整表格...',
-        '后台继续',
-        '中止执行',
+            : '正在使用【自定義API】重新生成完整表格...',
+        '後臺繼續',
+        '中止執行',
     )
 }
 
-/**主API调用
- * @param {string|Array<object>} systemPrompt - 系统提示或消息数组
- * @param {string} [userPrompt] - 用户提示 (如果第一个参数是消息数组，则此参数被忽略)
- * @param {boolean} [isSilent=false] - 是否以静默模式运行，不显示加载提示
- * @returns {Promise<string>} 生成的响应内容
+/**主API調用
+ * @param {string|Array<object>} systemPrompt - 系統提示或消息數組
+ * @param {string} [userPrompt] - 用戶提示 (如果第一個參數是消息數組，則此參數被忽略)
+ * @param {boolean} [isSilent=false] - 是否以靜默模式運行，不顯示加載提示
+ * @returns {Promise<string>} 生成的響應內容
  */
 export async function handleMainAPIRequest(systemPrompt, userPrompt, isSilent = false) {
     let finalSystemPrompt = '';
@@ -150,10 +150,10 @@ export async function handleMainAPIRequest(systemPrompt, userPrompt, isSilent = 
             });
         }
 
-        console.log('主API请求的多消息数组:', messages); // Log the actual array
+        console.log('主API請求的多消息數組:', messages); // Log the actual array
         // Use TavernHelper.generateRaw with the array, enabling streaming
 
-        if(!TavernHelper) throw new Error("酒馆助手未安装，总结功能依赖于酒馆助手插件，请安装后刷新");
+        if(!TavernHelper) throw new Error("酒館助手未安裝，總結功能依賴於酒館助手插件，請安裝後刷新");
 
         const response = await TavernHelper.generateRaw({
             ordered_prompts: messages, // Pass the array directly
@@ -197,47 +197,47 @@ export async function handleMainAPIRequest(systemPrompt, userPrompt, isSilent = 
 } // Correct closing brace for the function
 
 /**
- * 处理 API 测试请求，包括获取输入、解密密钥、调用测试函数和返回结果。
+ * 處理 API 測試請求，包括獲取輸入、解密密鑰、調用測試函數和返回結果。
  * @param {string} apiUrl - API URL.
- * @param {string} encryptedApiKeys - 加密的 API 密钥字符串.
- * @param {string} modelName - 模型名称.
- * @returns {Promise<Array<{keyIndex: number, success: boolean, error?: string}>>} 测试结果数组.
+ * @param {string} encryptedApiKeys - 加密的 API 密鑰字符串.
+ * @param {string} modelName - 模型名稱.
+ * @returns {Promise<Array<{keyIndex: number, success: boolean, error?: string}>>} 測試結果數組.
  */
 export async function handleApiTestRequest(apiUrl, encryptedApiKeys, modelName) {
     if (!apiUrl || !encryptedApiKeys) {
-        EDITOR.error('请先填写 API URL 和 API Key。');
-        return []; // 初始验证失败时返回空数组
+        EDITOR.error('請先填寫 API URL 和 API Key。');
+        return []; // 初始驗證失敗時返回空數組
     }
 
     const decryptedApiKeysString = await getDecryptedApiKey(); // Use imported function
     if (!decryptedApiKeysString) {
-        EDITOR.error('API Key 解密失败或未设置！');
-        return []; // 解密失败时返回空数组
+        EDITOR.error('API Key 解密失敗或未設置！');
+        return []; // 解密失敗時返回空數組
     }
 
     const apiKeys = decryptedApiKeysString.split(',').map(k => k.trim()).filter(k => k.length > 0);
     if (apiKeys.length === 0) {
         EDITOR.error('未找到有效的 API Key。');
-        return []; // 如果找不到有效的密钥则返回空数组
+        return []; // 如果找不到有效的密鑰則返回空數組
     }
-    const testAll = await EDITOR.callGenericPopup(`检测到 ${apiKeys.length} 个 API Key。\n注意：测试方式和酒馆自带的相同，将会发送一次消息（token数量很少），但如果使用的是按次计费的API请注意消费情况。`, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "测试第一个key", cancelButton: "取消" });
+    const testAll = await EDITOR.callGenericPopup(`檢測到 ${apiKeys.length} 個 API Key。\n注意：測試方式和酒館自帶的相同，將會發送一次消息（token數量很少），但如果使用的是按次計費的API請注意消費情況。`, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "測試第一個key", cancelButton: "取消" });
     let keysToTest = [];
-    if (testAll === null) return []; // 用户取消弹窗，返回空数组
+    if (testAll === null) return []; // 用戶取消彈窗，返回空數組
 
     if (testAll) {
         keysToTest = [apiKeys[0]];
-        EDITOR.info(`开始测试第 ${keysToTest.length} 个 API Key...`);
+        EDITOR.info(`開始測試第 ${keysToTest.length} 個 API Key...`);
     } else {
-        return []; // 用户点击取消，返回空数组
+        return []; // 用戶點擊取消，返回空數組
     }
-    //！！~~~保留测试多个key的功能，暂时只测试第一个key~~~！！
+    //！！~~~保留測試多個key的功能，暫時只測試第一個key~~~！！
     try {
-        // 调用测试函数
+        // 調用測試函數
         const results = await testApiConnection(apiUrl, keysToTest, modelName);
 
-        // 处理结果并显示提示消息
+        // 處理結果並顯示提示消息
         if (results && results.length > 0) {
-            EDITOR.clear(); // 清除之前显示的'开始测试第x个API Key...'提示
+            EDITOR.clear(); // 清除之前顯示的'開始測試第x個API Key...'提示
             let successCount = 0;
             let failureCount = 0;
             results.forEach(result => {
@@ -245,46 +245,46 @@ export async function handleApiTestRequest(apiUrl, encryptedApiKeys, modelName) 
                     successCount++;
                 } else {
                     failureCount++;
-                    // 记录详细错误，如果可用则使用原始密钥索引
-                    console.error(`Key ${result.keyIndex !== undefined ? result.keyIndex + 1 : '?'} 测试失败: ${result.error}`);
+                    // 記錄詳細錯誤，如果可用則使用原始密鑰索引
+                    console.error(`Key ${result.keyIndex !== undefined ? result.keyIndex + 1 : '?'} 測試失敗: ${result.error}`);
                 }
             });
 
             if (failureCount > 0) {
-                EDITOR.error(`${failureCount} 个 Key 测试失败。请检查控制台获取详细信息。`);
-                EDITOR.error(`API端点: ${apiUrl}`);
-                EDITOR.error(`错误详情: ${results.find(r => !r.success)?.error || '未知错误'}`);
+                EDITOR.error(`${failureCount} 個 Key 測試失敗。請檢查控制檯獲取詳細信息。`);
+                EDITOR.error(`API端點: ${apiUrl}`);
+                EDITOR.error(`錯誤詳情: ${results.find(r => !r.success)?.error || '未知錯誤'}`);
             }
             if (successCount > 0) {
-                EDITOR.success(`${successCount} 个 Key 测试成功！`);
+                EDITOR.success(`${successCount} 個 Key 測試成功！`);
             }
         } else if (results) {
-            // 处理testApiConnection可能返回空数组的情况(例如用户取消)
+            // 處理testApiConnection可能返回空數組的情況(例如用戶取消)
         }
 
-        return results; // 返回结果数组
+        return results; // 返回結果數組
     } catch (error) {
-        EDITOR.error(`API 测试过程中发生错误`, error.message, error);
+        EDITOR.error(`API 測試過程中發生錯誤`, error.message, error);
         console.error("API Test Error:", error);
-        // 发生一般错误时返回一个表示所有测试密钥失败的数组
+        // 發生一般錯誤時返回一個表示所有測試密鑰失敗的數組
         return keysToTest.map((_, index) => ({
-            keyIndex: apiKeys.indexOf(keysToTest[index]), // 如果需要则查找原始索引
+            keyIndex: apiKeys.indexOf(keysToTest[index]), // 如果需要則查找原始索引
             success: false,
-            error: `测试过程中发生错误: ${error.message}`
+            error: `測試過程中發生錯誤: ${error.message}`
         }));
     }
 }
 
 /**
- * 测试API连接
+ * 測試API連接
  * @param {string} apiUrl - API URL
- * @param {string[]} apiKeys - API密钥数组
- * @param {string} modelName - 模型名称
- * @returns {Promise<Array<{keyIndex: number, success: boolean, error?: string}>>} 测试结果数组
+ * @param {string[]} apiKeys - API密鑰數組
+ * @param {string} modelName - 模型名稱
+ * @returns {Promise<Array<{keyIndex: number, success: boolean, error?: string}>>} 測試結果數組
  */
 export async function testApiConnection(apiUrl, apiKeys, modelName) {
     const results = [];
-    const testPrompt = "Say 'test'"; // 测试用例
+    const testPrompt = "Say 'test'"; // 測試用例
 
     for (let i = 0; i < apiKeys.length; i++) {
         const apiKey = apiKeys[i];
@@ -293,12 +293,12 @@ export async function testApiConnection(apiUrl, apiKeys, modelName) {
             const llmService = new LLMApiService({
                 api_url: apiUrl,
                 api_key: apiKey,
-                model_name: modelName || 'gpt-3.5-turbo', // 使用用户设置的模型名称
+                model_name: modelName || 'gpt-3.5-turbo', // 使用用戶設置的模型名稱
                 system_prompt: 'You are a test assistant.',
-                temperature: 0.1 // 使用用户设置的温度
+                temperature: 0.1 // 使用用戶設置的溫度
             });
 
-            // 调用API
+            // 調用API
             const response = await llmService.callLLM(testPrompt);
 
             if (response && typeof response === 'string') {
@@ -323,34 +323,34 @@ export async function testApiConnection(apiUrl, apiKeys, modelName) {
     return results;
 }
 
-/**自定义API调用
- * @param {string|Array<object>} systemPrompt - 系统提示或消息数组
- * @param {string} [userPrompt] - 用户提示 (如果第一个参数是消息数组，则此参数被忽略)
- * @param {boolean} [isStepByStepSummary=false] - 是否为分步总结模式，用于控制流式传输
- * @param {boolean} [isSilent=false] - 是否以静默模式运行，不显示加载提示
- * @returns {Promise<string>} 生成的响应内容
+/**自定義API調用
+ * @param {string|Array<object>} systemPrompt - 系統提示或消息數組
+ * @param {string} [userPrompt] - 用戶提示 (如果第一個參數是消息數組，則此參數被忽略)
+ * @param {boolean} [isStepByStepSummary=false] - 是否為分步總結模式，用於控制流式傳輸
+ * @param {boolean} [isSilent=false] - 是否以靜默模式運行，不顯示加載提示
+ * @returns {Promise<string>} 生成的響應內容
  */
 export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByStepSummary = false, isSilent = false) {
     const USER_API_URL = USER.IMPORTANT_USER_PRIVACY_DATA.custom_api_url;
-    const decryptedApiKeysString = await getDecryptedApiKey(); // 获取逗号分隔的密钥字符串
+    const decryptedApiKeysString = await getDecryptedApiKey(); // 獲取逗號分隔的密鑰字符串
     const USER_API_MODEL = USER.IMPORTANT_USER_PRIVACY_DATA.custom_model_name;
-    // const MAX_RETRIES = USER.tableBaseSetting.custom_api_retries ?? 0; // 从设置中获取重试次数，默认为 0
-    const MAX_RETRIES = 0; // 从设置中获取重试次数，默认为 0
+    // const MAX_RETRIES = USER.tableBaseSetting.custom_api_retries ?? 0; // 從設置中獲取重試次數，默認為 0
+    const MAX_RETRIES = 0; // 從設置中獲取重試次數，默認為 0
 
     if (!USER_API_URL || !USER_API_MODEL) {
-        EDITOR.error('请填写完整的自定义API配置 (URL 和模型)');
+        EDITOR.error('請填寫完整的自定義API配置 (URL 和模型)');
         return;
     }
 
     if (!decryptedApiKeysString) {
-        EDITOR.error('API key解密失败或未设置，请检查API key设置！');
+        EDITOR.error('API key解密失敗或未設置，請檢查API key設置！');
         return;
     }
 
     const apiKeys = decryptedApiKeysString.split(',').map(k => k.trim()).filter(k => k.length > 0);
 
     if (apiKeys.length === 0) {
-        EDITOR.error('未找到有效的API Key，请检查输入。');
+        EDITOR.error('未找到有效的API Key，請檢查輸入。');
         return;
     }
 
@@ -365,15 +365,15 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
     let lastError = null;
 
     for (let i = 0; i < attempts; i++) {
-        if (suspended) break; // 检查用户是否中止了操作
+        if (suspended) break; // 檢查用戶是否中止了操作
 
         const keyIndexToTry = currentApiKeyIndex % totalKeys;
         const currentApiKey = apiKeys[keyIndexToTry];
-        currentApiKeyIndex++; // 移动到下一个密钥，用于下一次整体请求
+        currentApiKeyIndex++; // 移動到下一個密鑰，用於下一次整體請求
 
-        console.log(`尝试使用API密钥索引进行API调用: ${keyIndexToTry}`);
+        console.log(`嘗試使用API密鑰索引進行API調用: ${keyIndexToTry}`);
         if (loadingToast) {
-            loadingToast.text = `尝试使用第 ${keyIndexToTry + 1}/${totalKeys} 个自定义API Key...`;
+            loadingToast.text = `嘗試使用第 ${keyIndexToTry + 1}/${totalKeys} 個自定義API Key...`;
         }
 
         try { // Outer try for the whole attempt with the current key
@@ -381,9 +381,9 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
             let response; // Declare response variable
 
             // --- ALWAYS Use llmService ---
-            console.log(`自定义API: 使用 llmService.callLLM (输入类型: ${Array.isArray(promptData) ? '多消息数组' : '单条消息'})`);
+            console.log(`自定義API: 使用 llmService.callLLM (輸入類型: ${Array.isArray(promptData) ? '多消息數組' : '單條消息'})`);
             if (loadingToast) {
-                loadingToast.text = `正在使用第 ${keyIndexToTry + 1}/${totalKeys} 个自定义API Key (llmService)...`;
+                loadingToast.text = `正在使用第 ${keyIndexToTry + 1}/${totalKeys} 個自定義API Key (llmService)...`;
             }
 
             const llmService = new LLMApiService({
@@ -400,45 +400,45 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
             const streamCallback = (chunk) => {
                 if (loadingToast) {
                     const modeText = isStepByStepSummary ? "(分步)" : ""; // isStepByStepSummary might be useful here still
-                    loadingToast.text = `正在使用第 ${keyIndexToTry + 1} 个Key生成${modeText}: ${chunk}`;
+                    loadingToast.text = `正在使用第 ${keyIndexToTry + 1} 個Key生成${modeText}: ${chunk}`;
                 }
             };
 
             try {
                 // Pass promptData (which could be string or array) to callLLM
                 response = await llmService.callLLM(promptData, streamCallback);
-                console.log(`请求成功 (llmService, 密钥索引: ${keyIndexToTry}):`, response);
+                console.log(`請求成功 (llmService, 密鑰索引: ${keyIndexToTry}):`, response);
                 loadingToast?.close();
                 return suspended ? 'suspended' : response; // Success, return immediately
             } catch (llmServiceError) {
                 // llmService failed, log error and continue loop
-                console.error(`API调用失败 (llmService)，密钥索引 ${keyIndexToTry}:`, llmServiceError);
+                console.error(`API調用失敗 (llmService)，密鑰索引 ${keyIndexToTry}:`, llmServiceError);
                 lastError = llmServiceError;
-                EDITOR.error(`使用第 ${keyIndexToTry + 1} 个 Key 调用 (llmService) 失败: ${llmServiceError.message || '未知错误'}`);
+                EDITOR.error(`使用第 ${keyIndexToTry + 1} 個 Key 調用 (llmService) 失敗: ${llmServiceError.message || '未知錯誤'}`);
                 // Let the loop continue to the next key
             }
             // If code reaches here, the llmService call failed for this key
 
         } catch (error) { // This catch should ideally not be reached due to inner try/catch
-            console.error(`处理密钥索引 ${keyIndexToTry} 时发生意外错误:`, error);
+            console.error(`處理密鑰索引 ${keyIndexToTry} 時發生意外錯誤:`, error);
             lastError = error;
-            EDITOR.error(`处理第 ${keyIndexToTry + 1} 个 Key 时发生意外错误`, error.message || '未知错误', error);
+            EDITOR.error(`處理第 ${keyIndexToTry + 1} 個 Key 時發生意外錯誤`, error.message || '未知錯誤', error);
         }
     }
 
-    // 所有尝试均失败
+    // 所有嘗試均失敗
     loadingToast?.close();
     if (suspended) {
-        EDITOR.warning('操作已被用户中止。');
+        EDITOR.warning('操作已被用戶中止。');
         return 'suspended';
     }
 
-    const errorMessage = `所有 ${attempts} 次尝试均失败。最后错误: ${lastError?.message || '未知错误'}`;
+    const errorMessage = `所有 ${attempts} 次嘗試均失敗。最後錯誤: ${lastError?.message || '未知錯誤'}`;
     EDITOR.error(errorMessage, "", lastError);
-    console.error('所有API调用尝试均失败。', lastError);
-    return `错误: ${errorMessage}`; // 返回一个明确的错误字符串
+    console.error('所有API調用嘗試均失敗。', lastError);
+    return `錯誤: ${errorMessage}`; // 返回一個明確的錯誤字符串
 
-    // // 公共请求配置 (Commented out original code remains unchanged)
+    // // 公共請求配置 (Commented out original code remains unchanged)
     // const requestConfig = {
     //     method: 'POST',
     //     headers: {
@@ -455,7 +455,7 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
     //     })
     // };
     //
-    // // 通用请求函数
+    // // 通用請求函數
     // const makeRequest = async (url) => {
     //     const response = await fetch(url, requestConfig);
     //     if (!response.ok) {
@@ -466,12 +466,12 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
     // };
     // let firstError;
     // try {
-    //     // 第一次尝试补全/chat/completions
+    //     // 第一次嘗試補全/chat/completions
     //     const modifiedUrl = new URL(USER_API_URL);
     //     modifiedUrl.pathname = modifiedUrl.pathname.replace(/\/$/, '') + '/chat/completions';
     //     const result = await makeRequest(modifiedUrl.href);
     //     if (result?.choices?.[0]?.message?.content) {
-    //         console.log('请求成功:', result.choices[0].message.content)
+    //         console.log('請求成功:', result.choices[0].message.content)
     //         return result.choices[0].message.content;
     //     }
     // } catch (error) {
@@ -479,30 +479,30 @@ export async function handleCustomAPIRequest(systemPrompt, userPrompt, isStepByS
     // }
     //
     // try {
-    //     // 第二次尝试原始URL
+    //     // 第二次嘗試原始URL
     //     const result = await makeRequest(USER_API_URL);
     //     return result.choices[0].message.content;
     // } catch (secondError) {
-    //     const combinedError = new Error('API请求失败');
+    //     const combinedError = new Error('API請求失敗');
     //     combinedError.details = {
-    //         firstAttempt: firstError?.message || '第一次请求无错误信息',
+    //         firstAttempt: firstError?.message || '第一次請求無錯誤信息',
     //         secondAttempt: secondError.message
     //     };
     //     throw combinedError;
     // }
 }
 
-/**请求模型列表
+/**請求模型列表
  * @returns {Promise<void>}
  */
 /**
- * 格式化API Key用于错误提示
+ * 格式化API Key用於錯誤提示
  * @param {string} key - API Key
- * @returns {string} 格式化后的Key字符串
+ * @returns {string} 格式化後的Key字符串
  */
 function maskApiKey(key) {
     const len = key.length;
-    if (len === 0) return "[空密钥]";
+    if (len === 0) return "[空密鑰]";
     if (len <= 8) {
         const visibleCount = Math.ceil(len / 2);
         return key.substring(0, visibleCount) + '...';
@@ -511,43 +511,43 @@ function maskApiKey(key) {
     }
 }
 
-/**请求模型列表
+/**請求模型列表
  * @returns {Promise<void>}
  */
 export async function updateModelList() {
     const apiUrl = $('#custom_api_url').val().trim();
-    const decryptedApiKeysString = await getDecryptedApiKey(); // 使用 getDecryptedApiKey 函数解密
+    const decryptedApiKeysString = await getDecryptedApiKey(); // 使用 getDecryptedApiKey 函數解密
 
     if (!decryptedApiKeysString) {
-        EDITOR.error('API key解密失败或未设置，请检查API key设置！');
+        EDITOR.error('API key解密失敗或未設置，請檢查API key設置！');
         return;
     }
     if (!apiUrl) {
-        EDITOR.error('请输入API URL');
+        EDITOR.error('請輸入API URL');
         return;
     }
 
     const apiKeys = decryptedApiKeysString.split(',').map(k => k.trim()).filter(k => k.length > 0);
 
     if (apiKeys.length === 0) {
-        EDITOR.error('未找到有效的API Key，请检查输入。');
+        EDITOR.error('未找到有效的API Key，請檢查輸入。');
         return;
     }
 
     let foundValidKey = false;
     const invalidKeysInfo = [];
-    let modelCount = 0; // 用于记录获取到的模型数量
+    let modelCount = 0; // 用於記錄獲取到的模型數量
     const $selector = $('#model_selector');
 
-    // 规范化URL路径
+    // 規範化URL路徑
     let modelsUrl;
     try {
         const normalizedUrl = new URL(apiUrl);
         normalizedUrl.pathname = normalizedUrl.pathname.replace(/\/$/, '') + '/models';
         modelsUrl = normalizedUrl.href;
     } catch (e) {
-        EDITOR.error(`无效的API URL: ${apiUrl}`, "", e);
-        console.error('URL解析失败:', e);
+        EDITOR.error(`無效的API URL: ${apiUrl}`, "", e);
+        console.error('URL解析失敗:', e);
         return;
     }
 
@@ -562,7 +562,7 @@ export async function updateModelList() {
             });
 
             if (!response.ok) {
-                let errorMsg = `请求失败: ${response.status}`;
+                let errorMsg = `請求失敗: ${response.status}`;
                 try {
                     const errorBody = await response.text();
                     errorMsg += ` - ${errorBody}`;
@@ -572,9 +572,9 @@ export async function updateModelList() {
 
             const data = await response.json();
 
-            // 只有在第一次成功获取时才更新下拉框
+            // 只有在第一次成功獲取時才更新下拉框
             if (!foundValidKey && data?.data?.length > 0) {
-                $selector.empty(); // 清空现有选项
+                $selector.empty(); // 清空現有選項
                 const customModelName = USER.IMPORTANT_USER_PRIVACY_DATA.custom_model_name;
                 let hasMatchedModel = false;
 
@@ -584,94 +584,94 @@ export async function updateModelList() {
                         text: model.id
                     }));
 
-                    // 检查是否有模型名称与custom_model_name匹配
+                    // 檢查是否有模型名稱與custom_model_name匹配
                     if (model.id === customModelName) {
                         hasMatchedModel = true;
                     }
                 });
 
-                // 如果有匹配的模型，则选中它
+                // 如果有匹配的模型，則選中它
                 if (hasMatchedModel) {
                     $selector.val(customModelName);
                 }
 
                 foundValidKey = true;
-                modelCount = data.data.length; // 记录模型数量
-                // 不在此处显示成功消息，统一在最后处理
+                modelCount = data.data.length; // 記錄模型數量
+                // 不在此處顯示成功消息，統一在最後處理
             } else if (!foundValidKey && (!data?.data || data.data.length === 0)) {
-                 // 即使请求成功，但没有模型数据，也视为一种失败情况，记录下来
-                 throw new Error('请求成功但未返回有效模型列表');
+                 // 即使請求成功，但沒有模型數據，也視為一種失敗情況，記錄下來
+                 throw new Error('請求成功但未返回有效模型列表');
             }
-            // 如果已经找到有效key并更新了列表，后续的key只做有效性检查，不再更新UI
+            // 如果已經找到有效key並更新了列表，後續的key只做有效性檢查，不再更新UI
 
         } catch (error) {
-            console.error(`使用第 ${i + 1} 个 Key 获取模型失败:`, error);
+            console.error(`使用第 ${i + 1} 個 Key 獲取模型失敗:`, error);
             invalidKeysInfo.push({ index: i + 1, key: currentApiKey, error: error.message });
         }
     }
 
-    // 处理最终结果和错误提示
+    // 處理最終結果和錯誤提示
     if (foundValidKey) {
-        EDITOR.success(`成功获取 ${modelCount} 个模型并更新列表 (共检查 ${apiKeys.length} 个Key)`);
+        EDITOR.success(`成功獲取 ${modelCount} 個模型並更新列表 (共檢查 ${apiKeys.length} 個Key)`);
     } else {
-        EDITOR.error('未能使用任何提供的API Key获取模型列表');
-        $selector.empty(); // 确保在所有key都无效时清空列表
-        $selector.append($('<option>', { value: '', text: '未能获取模型列表' }));
+        EDITOR.error('未能使用任何提供的API Key獲取模型列表');
+        $selector.empty(); // 確保在所有key都無效時清空列表
+        $selector.append($('<option>', { value: '', text: '未能獲取模型列表' }));
     }
 
     if (invalidKeysInfo.length > 0) {
         const errorDetails = invalidKeysInfo.map(item =>
-            `第${item.index}个Key (${maskApiKey(item.key)}) 无效: ${item.error}`
+            `第${item.index}個Key (${maskApiKey(item.key)}) 無效: ${item.error}`
         ).join('\n');
-        EDITOR.error(`以下API Key无效:\n${errorDetails}`);
+        EDITOR.error(`以下API Key無效:\n${errorDetails}`);
     }
 }
 /**
- * 估算 Token 数量
- * @param {string} text - 要估算 token 数量的文本
- * @returns {number} 估算的 token 数量
+ * 估算 Token 數量
+ * @param {string} text - 要估算 token 數量的文本
+ * @returns {number} 估算的 token 數量
  */
 export function estimateTokenCount(text) {
-    // 统计中文字符数量
+    // 統計中文字符數量
     let chineseCount = (text.match(/[\u4e00-\u9fff]/g) || []).length;
 
-    // 统计英文单词数量
+    // 統計英文單詞數量
     let englishWords = text.match(/\b\w+\b/g) || [];
     let englishCount = englishWords.length;
 
-    // 估算 token 数量
+    // 估算 token 數量
     let estimatedTokenCount = chineseCount + Math.floor(englishCount * 1.2);
     return estimatedTokenCount;
 }
 /**
  * @description
- * - **功能**: 导出所有表格数据，方便其他插件调用。
- * - **使用场景**: 当其他插件需要访问或处理当前插件管理的表格数据时，可以通过此函数获取。
- * - **返回值**: 返回一个包含所有表格数据的数组，每个表格对象包含：
- *   - `name`: 表格的名称。
- *   - `data`: 一个二维数组，表示表格的完整数据（包括表头和所有行）。
+ * - **功能**: 導出所有表格數據，方便其他插件調用。
+ * - **使用場景**: 當其他插件需要訪問或處理當前插件管理的表格數據時，可以通過此函數獲取。
+ * - **返回值**: 返回一個包含所有表格數據的數組，每個表格對象包含：
+ *   - `name`: 表格的名稱。
+ *   - `data`: 一個二維數組，表示表格的完整數據（包括表頭和所有行）。
  *
  * @returns {Array<Object<{name: string, data: Array<Array<string>>}>>}
  */
 export function ext_getAllTables() {
-    // 核心重构：与 ext_exportAllTablesAsJson 保持一致，确保数据源是最新的持久化状态。
+    // 核心重構：與 ext_exportAllTablesAsJson 保持一致，確保數據源是最新的持久化狀態。
     
-    // 1. 获取最新的 piece
+    // 1. 獲取最新的 piece
     const { piece } = BASE.getLastSheetsPiece();
     if (!piece || !piece.hash_sheets) {
-        console.warn("[Memory Enhancement] ext_getAllTables: 未找到任何有效的表格数据。");
+        console.warn("[Memory Enhancement] ext_getAllTables: 未找到任何有效的表格數據。");
         return [];
     }
 
-    // 2. 基于最新的 hash_sheets 创建/更新 Sheet 实例
+    // 2. 基於最新的 hash_sheets 創建/更新 Sheet 實例
     const tables = BASE.hashSheetsToSheets(piece.hash_sheets);
     if (!tables || tables.length === 0) {
         return [];
     }
     
-    // 3. 遍历最新的实例构建数据
+    // 3. 遍歷最新的實例構建數據
     const allData = tables.map(table => {
-        if (!table.enable) return null; // 跳过禁用的表格
+        if (!table.enable) return null; // 跳過禁用的表格
         const header = table.getHeader();
         const body = table.getBody();
         const fullData = [header, ...body];
@@ -680,25 +680,25 @@ export function ext_getAllTables() {
             name: table.name,
             data: fullData,
         };
-    }).filter(Boolean); // 过滤掉 null (禁用的表格)
+    }).filter(Boolean); // 過濾掉 null (禁用的表格)
 
     return allData;
 }
 
 /**
  * @description
- * - **功能**: 导出所有表格为一个 JSON 对象，格式与 '范例表格.json' 类似。
- * - **使用场景**: 用于将当前所有表格的状态和数据导出为一个单一的 JSON 文件。
- * - **返回值**: 返回一个 JSON 对象，键是表格的 UID，值是表格的完整配置和数据。
+ * - **功能**: 導出所有表格為一個 JSON 對象，格式與 '範例表格.json' 類似。
+ * - **使用場景**: 用於將當前所有表格的狀態和數據導出為一個單一的 JSON 文件。
+ * - **返回值**: 返回一個 JSON 對象，鍵是表格的 UID，值是表格的完整配置和數據。
  *
  * @returns {Object}
  */
 export function ext_exportAllTablesAsJson() {
-    // 最终、最稳妥的方案：确保输入给 JSON.stringify 的数据是纯净的。
+    // 最終、最穩妥的方案：確保輸入給 JSON.stringify 的數據是純淨的。
 
     const { piece } = BASE.getLastSheetsPiece();
     if (!piece || !piece.hash_sheets) {
-        console.warn("[Memory Enhancement] ext_exportAllTablesAsJson: 未找到任何有效的表格数据。");
+        console.warn("[Memory Enhancement] ext_exportAllTablesAsJson: 未找到任何有效的表格數據。");
         return {};
     }
 
@@ -709,16 +709,16 @@ export function ext_exportAllTablesAsJson() {
 
     const exportData = {};
     tables.forEach(table => {
-        if (!table.enable) return; // 跳过禁用的表格
+        if (!table.enable) return; // 跳過禁用的表格
 
         try {
             const rawContent = table.getContent(true) || [];
 
-            // 深度清洗，确保所有单元格都是字符串类型。
-            // 这是防止因 undefined、null 或其他非字符串类型导致 JSON.stringify 行为异常的关键。
+            // 深度清洗，確保所有單元格都是字符串類型。
+            // 這是防止因 undefined、null 或其他非字符串類型導致 JSON.stringify 行為異常的關鍵。
             const sanitizedContent = rawContent.map(row =>
                 Array.isArray(row) ? row.map(cell =>
-                    String(cell ?? '') // 将 null 和 undefined 转换为空字符串，其他类型强制转换为字符串
+                    String(cell ?? '') // 將 null 和 undefined 轉換為空字符串，其他類型強制轉換為字符串
                 ) : []
             );
 
@@ -728,17 +728,17 @@ export function ext_exportAllTablesAsJson() {
                 content: sanitizedContent
             };
         } catch (error) {
-            console.error(`[Memory Enhancement] 导出表格 ${table.name} (UID: ${table.uid}) 时出错:`, error);
+            console.error(`[Memory Enhancement] 導出表格 ${table.name} (UID: ${table.uid}) 時出錯:`, error);
         }
     });
 
-    // 直接序列化整个清洗过的对象。
-    // 如果这里依然出错，说明问题比预想的更复杂，但理论上这已经是JS中最标准的做法。
+    // 直接序列化整個清洗過的對象。
+    // 如果這裡依然出錯，說明問題比預想的更復雜，但理論上這已經是JS中最標準的做法。
     try {
-        // 为了避免外层宏解析失败，我们直接返回字符串，让宏自己去解析。
+        // 為了避免外層宏解析失敗，我們直接返回字符串，讓宏自己去解析。
         return exportData;
     } catch (e) {
-        console.error("[Memory Enhancement] 最终JSON序列化失败:", e);
-        return {}; // 发生意外时返回空对象
+        console.error("[Memory Enhancement] 最終JSON序列化失敗:", e);
+        return {}; // 發生意外時返回空對象
     }
 }

@@ -17,7 +17,7 @@ const customStyleConfig = {
     basedOn: 'html',
     regex: '/(^[\\s\\S]*$)/g',
     replace: `$1`,
-    replaceDivide: '',  //用于临时保存分离后的css代码
+    replaceDivide: '',  //用於臨時保存分離後的css代碼
 }
 
 export class SheetBase {
@@ -25,40 +25,40 @@ export class SheetBase {
     static SheetType = SheetType;
 
     constructor() {
-        // 以下为基本属性
+        // 以下為基本屬性
         this.uid = '';
         this.name = '';
         this.domain = '';
         this.type = SheetType.dynamic;
-        this.enable = true;                     // 用于标记是否启用
-        this.required = false;                  // 用于标记是否必填
-        this.tochat = true;                     // 用于标记是否发送到聊天
-        this.triggerSend = false;               // 用于标记是否触发发送给AI
-        this.triggerSendDeep = 1;               // 用于记录触发发送的深度
+        this.enable = true;                     // 用於標記是否啟用
+        this.required = false;                  // 用於標記是否必填
+        this.tochat = true;                     // 用於標記是否發送到聊天
+        this.triggerSend = false;               // 用於標記是否觸發發送給AI
+        this.triggerSendDeep = 1;               // 用於記錄觸發發送的深度
 
-        // 以下为持久化数据
-        this.cellHistory = [];                  // cellHistory 持久保持，只增不减
-        this.hashSheet = [];                    // 每回合的 hashSheet 结构，用于渲染出表格
+        // 以下為持久化數據
+        this.cellHistory = [];                  // cellHistory 持久保持，只增不減
+        this.hashSheet = [];                    // 每回合的 hashSheet 結構，用於渲染出表格
 
         this.config = {
-            // 以下为其他的属性
-            toChat: true,                     // 用于标记是否发送到聊天
-            useCustomStyle: false,            // 用于标记是否使用自定义样式
-            triggerSendToChat: false,            // 用于标记是否触发发送到聊天
-            alternateTable: false,            // 用于标记是否该表格是否参与穿插模式，同时可暴露原设定层级
-            insertTable: false,                  // 用于标记是否需要插入表格，默认为false，不插入表格
-            alternateLevel: 0,                     // 用于标记是穿插并到一起,为0表示不穿插，大于0按同层级穿插
-            skipTop: false,                     // 用于标记是否跳过表头
-            selectedCustomStyleKey: '',       // 用于存储选中的自定义样式，当selectedCustomStyleUid没有值时，使用默认样式
-            customStyles: {'自定义样式': {...customStyleConfig}},                 // 用于存储自定义样式
+            // 以下為其他的屬性
+            toChat: true,                     // 用於標記是否發送到聊天
+            useCustomStyle: false,            // 用於標記是否使用自定義樣式
+            triggerSendToChat: false,            // 用於標記是否觸發發送到聊天
+            alternateTable: false,            // 用於標記是否該表格是否參與穿插模式，同時可暴露原設定層級
+            insertTable: false,                  // 用於標記是否需要插入表格，默認為false，不插入表格
+            alternateLevel: 0,                     // 用於標記是穿插併到一起,為0表示不穿插，大於0按同層級穿插
+            skipTop: false,                     // 用於標記是否跳過表頭
+            selectedCustomStyleKey: '',       // 用於存儲選中的自定義樣式，當selectedCustomStyleUid沒有值時，使用默認樣式
+            customStyles: {'自定義樣式': {...customStyleConfig}},                 // 用於存儲自定義樣式
         }
 
-        // 临时属性
-        this.tableSheet = [];                        // 用于存储表格数据，以便进行合并和穿插
+        // 臨時屬性
+        this.tableSheet = [];                        // 用於存儲表格數據，以便進行合併和穿插
 
-        // 以下为派生数据
-        this.cells = new Map();                 // cells 在每次 Sheet 初始化时从 cellHistory 加载
-        this.data = new Proxy({}, {     // 用于存储用户自定义的表格数据
+        // 以下為派生數據
+        this.cells = new Map();                 // cells 在每次 Sheet 初始化時從 cellHistory 加載
+        this.data = new Proxy({}, {     // 用於存儲用戶自定義的表格數據
             get: (target, prop) => {
                 return this.source.data[prop];
             },
@@ -67,7 +67,7 @@ export class SheetBase {
                 return true;
             },
         });
-        this._cellPositionCacheDirty = true;    // 用于标记是否需要重新计算 sheetCellPosition
+        this._cellPositionCacheDirty = true;    // 用於標記是否需要重新計算 sheetCellPosition
         this.positionCache = new Proxy(new Map(), {
             get: (map, uid) => {
                 if (this._cellPositionCacheDirty || !map.has(uid)) {
@@ -77,8 +77,8 @@ export class SheetBase {
                             map.set(cellUid, [rowIndex, colIndex]);
                         });
                     });
-                    this._cellPositionCacheDirty = false;   // 更新完成，标记为干净
-                    console.log('重新计算 positionCache: ', map);
+                    this._cellPositionCacheDirty = false;   // 更新完成，標記為乾淨
+                    console.log('重新計算 positionCache: ', map);
                 }
                 return map.get(uid);
             },
@@ -90,7 +90,7 @@ export class SheetBase {
 
     markPositionCacheDirty() {
         this._cellPositionCacheDirty = true;
-        // console.log(`标记 Sheet: ${this.name} (${this.uid}) 的 positionCache 为脏`);
+        // console.log(`標記 Sheet: ${this.name} (${this.uid}) 的 positionCache 為髒`);
     }
 
     init(column = 2, row = 2) {
@@ -98,7 +98,7 @@ export class SheetBase {
         this.cellHistory = [];
         this.hashSheet = [];
 
-        // 初始化 hashSheet 结构
+        // 初始化 hashSheet 結構
         const r = Array.from({ length: row }, (_, i) => Array.from({ length: column }, (_, j) => {
             let cell = new Cell(this);
             this.cells.set(cell.uid, cell);
@@ -120,20 +120,20 @@ export class SheetBase {
     rebuildHashSheetByValueSheet(valueSheet) {
         const cols = valueSheet[0].length
         const rows = valueSheet.length
-        const usedCellUids = []; // 跟踪已使用的单元格uid
+        const usedCellUids = []; // 跟蹤已使用的單元格uid
         const newHashSheet = Array.from({ length: rows }, (_, i) => Array.from({ length: cols }, (_, j) => {
             const value = valueSheet[i][j] || '';
             const cellType = this.getCellTypeByPosition(i, j);
-            // 如果存在相同值的单元格，则复用该单元格，但排除已使用的单元格
+            // 如果存在相同值的單元格，則複用該單元格，但排除已使用的單元格
             const oldCell = this.findCellByValue(valueSheet[i][j] || '', cellType, usedCellUids)
             if (oldCell) {
-                usedCellUids.push(oldCell.uid); // 标记为已使用
-                return oldCell.uid; // 复用已有单元格
+                usedCellUids.push(oldCell.uid); // 標記為已使用
+                return oldCell.uid; // 複用已有單元格
             }
             const cell = new Cell(this);
             this.cells.set(cell.uid, cell);
             this.cellHistory.push(cell);
-            cell.data.value = valueSheet[i][j] || ''; // 设置单元格的值
+            cell.data.value = valueSheet[i][j] || ''; // 設置單元格的值
             if (i === 0 && j === 0) {
                 cell.type = Cell.CellType.sheet_origin;
             } else if (i === 0) {
@@ -141,7 +141,7 @@ export class SheetBase {
             } else if (j === 0) {
                 cell.type = Cell.CellType.row_header;
             }
-            usedCellUids.push(cell.uid); // 标记新创建的单元格为已使用
+            usedCellUids.push(cell.uid); // 標記新創建的單元格為已使用
             return cell.uid;
         }));
         this.hashSheet = newHashSheet
@@ -171,20 +171,20 @@ export class SheetBase {
     }
 
     loadCells() {
-        // 从 cellHistory 遍历加载 Cell 对象
+        // 從 cellHistory 遍歷加載 Cell 對象
         try {
             this.cells = new Map(); // 初始化 cells Map
-            this.cellHistory?.forEach(c => { // 从 cellHistory 加载 Cell 对象
+            this.cellHistory?.forEach(c => { // 從 cellHistory 加載 Cell 對象
                 const cell = new Cell(this);
                 Object.assign(cell, c);
                 this.cells.set(cell.uid, cell);
             });
         } catch (e) {
-            console.error(`加载失败：${e}`);
+            console.error(`加載失敗：${e}`);
             return false;
         }
 
-        // 重新标记cell类型
+        // 重新標記cell類型
         try {
             if (this.hashSheet && this.hashSheet.length > 0) {
                 this.hashSheet.forEach((rowUids, rowIndex) => {
@@ -193,7 +193,7 @@ export class SheetBase {
                         if (!cell) {
                             cell = new Cell(this);
                             cell.uid = cellUid;
-                            cell.data.value = '空数据'
+                            cell.data.value = '空數據'
                             this.cells.set(cell.uid, cell);
                         }
                         if (rowIndex === 0 && colIndex === 0) {
@@ -209,7 +209,7 @@ export class SheetBase {
                 });
             }
         } catch (e) {
-            console.error(`加载失败：${e}`);
+            console.error(`加載失敗：${e}`);
             return false;
         }
     }
@@ -228,41 +228,41 @@ export class SheetBase {
 
     findCellByPosition(rowIndex, colIndex) {
         if (rowIndex < 0 || colIndex < 0 || rowIndex >= this.hashSheet.length || colIndex >= this.hashSheet[0].length) {
-            console.warn('无效的行列索引');
+            console.warn('無效的行列索引');
             return null;
         }
         const hash = this.hashSheet[rowIndex][colIndex]
         const target = this.cells.get(hash) || null;
         if (!target) {
             const cell = new Cell(this);
-            cell.data.value = '空数据';
+            cell.data.value = '空數據';
             cell.type = colIndex === 0 ? Cell.CellType.row_header : rowIndex === 0 ? Cell.CellType.column_header : Cell.CellType.cell;
             cell.uid = hash;
             this.cells.set(cell.uid, cell);
             return cell;
         }
-        console.log('找到单元格',target);
+        console.log('找到單元格',target);
         return target;
     }
     /**
-     * 通过行号获取行的所有单元格
+     * 通過行號獲取行的所有單元格
      * @param {number} rowIndex
      * @returns cell[]
      */
     getCellsByRowIndex(rowIndex) {
         if (rowIndex < 0 || rowIndex >= this.hashSheet.length) {
-            console.warn('无效的行索引');
+            console.warn('無效的行索引');
             return null;
         }
         return this.hashSheet[rowIndex].map(uid => this.cells.get(uid));
     }
     /**
-     * 获取表格csv格式的内容
+     * 獲取表格csv格式的內容
      * @returns
      */
     getSheetCSV( removeHeader = true,key = 'value') {
-        if (this.isEmpty()) return '（此表格当前为空）\n'
-        console.log("测试获取map", this.cells)
+        if (this.isEmpty()) return '（此表格當前為空）\n'
+        console.log("測試獲取map", this.cells)
         const content = this.hashSheet.slice(removeHeader?1:0).map((row, index) => row.map(cellUid => {
             const cell = this.cells.get(cellUid)
             if (!cell) return ""
@@ -271,8 +271,8 @@ export class SheetBase {
         return content + "\n";
     }
     /**
-     * 表格是否为空
-     * @returns 是否为空
+     * 表格是否為空
+     * @returns 是否為空
      */
     isEmpty() {
         return this.hashSheet.length <= 1;
@@ -287,8 +287,8 @@ export class SheetBase {
     }
 
     /**
-     * 获取表头数组（兼容旧数据）
-     * @returns {string[]} 表头数组
+     * 獲取表頭數組（兼容舊數據）
+     * @returns {string[]} 表頭數組
      */
     getHeader() {
         const header = this.hashSheet[0].slice(1).map(cellUid => {

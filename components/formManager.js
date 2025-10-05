@@ -5,16 +5,16 @@ import { PopupMenu } from './popupMenu.js';
 class Form {
     constructor(formConfig, initialData, updateCallback) {
         this.formConfig = formConfig;
-        // 创建数据副本
+        // 創建數據副本
         this.formData = { ...initialData };
-        this.eventHandlers = {}; // 用于存储外部传入的事件处理函数
-        this.updateCallback = updateCallback; // 用于实时更新外部数据的回调函数
+        this.eventHandlers = {}; // 用於存儲外部傳入的事件處理函數
+        this.updateCallback = updateCallback; // 用於實時更新外部數據的回調函數
     }
 
     /**
-     * 注册事件处理函数
-     * @param {string} eventName - 事件名称，例如按钮的 id 或 action
-     * @param {function} handler - 事件处理函数
+     * 註冊事件處理函數
+     * @param {string} eventName - 事件名稱，例如按鈕的 id 或 action
+     * @param {function} handler - 事件處理函數
      */
     on(eventName, handler) {
         this.eventHandlers[eventName] = handler;
@@ -22,17 +22,17 @@ class Form {
 
 
     /**
-     * 渲染表单 HTML 字符串
-     * @returns {string} - 表单 HTML 字符串
+     * 渲染表單 HTML 字符串
+     * @returns {string} - 表單 HTML 字符串
      */
     renderForm() {
         const config = this.formConfig;
 
         if (!config) {
-            return `<div>未知的表单配置，无法生成编辑内容。</div>`;
+            return `<div>未知的表單配置，無法生成編輯內容。</div>`;
         }
 
-        // 构建表单 HTML 字符串
+        // 構建表單 HTML 字符串
         let contentHTML = `
             <div class="wide100p padding5 dataBankAttachments">
                 <h2 class="marginBot5"><span>${config.formTitle}</span></h2>
@@ -40,9 +40,9 @@ class Form {
                 <div class="dataTable_tablePrompt_list">
         `;
 
-        // 遍历字段配置生成表单项
+        // 遍歷字段配置生成表單項
         for (const field of config.fields) {
-            field.id = field.id || field.dataKey; // 如果没有指定 id，则使用 dataKey 作为 id
+            field.id = field.id || field.dataKey; // 如果沒有指定 id，則使用 dataKey 作為 id
             if (field.type === 'button') {
                 contentHTML += `
                     <div class="form-buttons">
@@ -106,25 +106,25 @@ class Form {
             </div>
         `;
 
-        const self = this; // 缓存 this 上下文，以便在 setTimeout 中使用
+        const self = this; // 緩存 this 上下文，以便在 setTimeout 中使用
 
-        // 添加事件监听器 和 初始化弹窗内容
-        setTimeout(() => { // 确保 DOM 元素已渲染
+        // 添加事件監聽器 和 初始化彈窗內容
+        setTimeout(() => { // 確保 DOM 元素已渲染
             for (const field of config.fields) {
                 const inputElement = document.getElementById(field.id);
                 if (!inputElement) continue; // 元素可能不存在
 
                 if (field.type === 'button') {
-                    // 为按钮添加点击事件
+                    // 為按鈕添加點擊事件
                     inputElement.addEventListener('click', () => {
                         if (field.event && typeof field.event === 'string' && self.eventHandlers[field.event]) {
-                            self.eventHandlers[field.event](self.formData); // 执行外部传入的事件处理函数，并传递 formData
+                            self.eventHandlers[field.event](self.formData); // 執行外部傳入的事件處理函數，並傳遞 formData
                         } else if (field.event && typeof field.event === 'function') {
-                            field.event(self.formData); // 或者直接执行配置中的函数 (如果 event 是函数)
+                            field.event(self.formData); // 或者直接執行配置中的函數 (如果 event 是函數)
                         }
                     });
                 } else {
-                    // 初始化值，从 formData 中读取
+                    // 初始化值，從 formData 中讀取
                     if (self.formData[field.dataKey] !== undefined) {
                         if (field.type === 'checkbox') {
                             inputElement.checked = self.formData[field.dataKey] === true;
@@ -133,7 +133,7 @@ class Form {
                         }
                     }
 
-                    // 添加事件监听器，修改 formData
+                    // 添加事件監聽器，修改 formData
                     if (field.type === 'checkbox') {
                         inputElement.addEventListener('change', (e) => {
                             const newValue = e.target.checked;
@@ -150,7 +150,7 @@ class Form {
                                 self.updateCallback(field.dataKey, newValue);
                             }
 
-                            // 新增：## 自动完成功能
+                            // 新增：## 自動完成功能
                             if (field.type === 'textarea' && e.target.value.slice(-2) === '##') {
                                 const popupMenu = new PopupMenu();
                                 const sheets = BASE.getChatSheets();
@@ -166,7 +166,7 @@ class Form {
                                         });
                                     });
                                 } else {
-                                    popupMenu.add('没有可用的表格', () => {});
+                                    popupMenu.add('沒有可用的表格', () => {});
                                 }
                                 
                                 const rect = e.target.getBoundingClientRect();
@@ -182,8 +182,8 @@ class Form {
     }
 
     /**
-     * 获取表单修改后的数据副本
-     * @returns {object} - 修改后的数据副本
+     * 獲取表單修改後的數據副本
+     * @returns {object} - 修改後的數據副本
      */
     result() {
         return this.formData;

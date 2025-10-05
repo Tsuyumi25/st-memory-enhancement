@@ -3,54 +3,54 @@ import { SheetBase } from "./base.js";
 import { cellStyle, filterSavingData } from "./utils.js";
 import { Cell } from "./cell.js";
 /**
- * 表格类，用于管理表格数据
- * @description 表格类用于管理表格数据，包括表格的名称、域、类型、单元格数据等
- * @description 表格类还提供了对表格的操作，包括创建、保存、删除、渲染等
+ * 表格類，用於管理表格數據
+ * @description 表格類用於管理表格數據，包括表格的名稱、域、類型、單元格數據等
+ * @description 表格類還提供了對錶格的操作，包括創建、保存、刪除、渲染等
  */
 export class Sheet extends SheetBase {
     constructor(target = null) {
         super(target);
 
-        this.currentPopupMenu = null;           // 用于跟踪当前弹出的菜单 - 移动到 Sheet (如果需要PopupMenu仍然在Sheet中管理)
-        this.element = null;                    // 用于存储渲染后的 table 元素
-        this.lastCellEventHandler = null;       // 保存最后一次使用的 cellEventHandler
-        this.template = null;       // 用于存储模板
+        this.currentPopupMenu = null;           // 用於跟蹤當前彈出的菜單 - 移動到 Sheet (如果需要PopupMenu仍然在Sheet中管理)
+        this.element = null;                    // 用於存儲渲染後的 table 元素
+        this.lastCellEventHandler = null;       // 保存最後一次使用的 cellEventHandler
+        this.template = null;       // 用於存儲模板
         this.#load(target);
     }
 
     /**
      * 渲染表格
-     * @description 接受 cellEventHandler 参数，提供一个 `Cell` 对象作为回调函数参数，用于处理单元格事件
-     * @description 可以通过 `cell.parent` 获取 Sheet 对象，因此不再需要传递 Sheet 对象
-     * @description 如果不传递 cellEventHandler 参数，则使用上一次的 cellEventHandler
+     * @description 接受 cellEventHandler 參數，提供一個 `Cell` 對象作為回調函數參數，用於處理單元格事件
+     * @description 可以通過 `cell.parent` 獲取 Sheet 對象，因此不再需要傳遞 Sheet 對象
+     * @description 如果不傳遞 cellEventHandler 參數，則使用上一次的 cellEventHandler
      * @param {Function} cellEventHandler
      * @param targetHashSheet
      * */
     renderSheet(cellEventHandler = this.lastCellEventHandler, targetHashSheet = this.hashSheet, lastCellsHashSheet = null) {
         this.lastCellEventHandler = cellEventHandler;
 
-        // 预先计算渲染所需的数据副本，避免修改实际的 this.hashSheet
+        // 預先計算渲染所需的數據副本，避免修改實際的 this.hashSheet
         const currentHashSheet = Array.isArray(targetHashSheet) ? targetHashSheet : (this.hashSheet || []);
-        // 仅对数组做本地浅拷贝；不要调用 BASE.copyHashSheets（它面向 hash_sheets 映射对象，不是二维数组）
+        // 僅對數組做本地淺拷貝；不要調用 BASE.copyHashSheets（它面向 hash_sheets 映射對象，不是二維數組）
         let renderHashSheet = Array.isArray(currentHashSheet)
             ? currentHashSheet.map(r => (Array.isArray(r) ? r.slice() : []))
             : [];
 
-        // 集成单元格高亮逻辑（来源：chatSheetsDataView.cellHighlight）
-        // 1) 获取上一轮的 hash_sheets（优先使用参数；若无参数且存在渲染上下文，则自动计算）
+        // 集成單元格高亮邏輯（來源：chatSheetsDataView.cellHighlight）
+        // 1) 獲取上一輪的 hash_sheets（優先使用參數；若無參數且存在渲染上下文，則自動計算）
         let prevHashSheetsMap = lastCellsHashSheet;
         if (prevHashSheetsMap === null && typeof DERIVED?.any?.renderDeep === 'number' && DERIVED.any.renderDeep !== 0) {
             try {
                 prevHashSheetsMap = BASE.getLastSheetsPiece(DERIVED.any.renderDeep - 1, 3, false)?.piece?.hash_sheets;
                 if (prevHashSheetsMap) prevHashSheetsMap = BASE.copyHashSheets(prevHashSheetsMap);
             } catch (_) {
-                // 忽略获取失败，保持无高亮
+                // 忽略獲取失敗，保持無高亮
             }
         }
 
         const lastHashSheet = prevHashSheetsMap?.[this.uid] || [];
 
-        // 2) 找出被删除的行（上一轮存在但本轮不存在的行首），并在渲染副本中插入这些行用于高亮展示（不修改实际数据）
+        // 2) 找出被刪除的行（上一輪存在但本輪不存在的行首），並在渲染副本中插入這些行用於高亮展示（不修改實際數據）
         const deleteRowFirstHashes = [];
         if (prevHashSheetsMap) {
             const currentFlat = currentHashSheet.flat();
@@ -64,7 +64,7 @@ export class Sheet extends SheetBase {
             });
         }
 
-        // DOM 构建
+        // DOM 構建
         this.element = document.createElement('table');
         this.element.classList.add('sheet-table', 'tableDom');
         this.element.style.position = 'relative';
@@ -79,46 +79,46 @@ export class Sheet extends SheetBase {
 
         const tbody = document.createElement('tbody');
         this.element.appendChild(tbody);
-        // 清空 tbody 的内容
+        // 清空 tbody 的內容
         tbody.innerHTML = '';
 
-        // 遍历渲染用的 hashSheet 副本，渲染每一个单元格
+        // 遍歷渲染用的 hashSheet 副本，渲染每一個單元格
         renderHashSheet.forEach((rowUids, rowIndex) => {
             const rowElement = document.createElement('tr');
             rowUids.forEach((cellUid, colIndex) => {
                 let cell = this.cells.get(cellUid)
                 if (!cell) {
                     console.warn(`Cell not found: ${cellUid}`);
-                    cell = new Cell(this); // 如果没有找到对应的单元格，则创建一个新的 Cell 实例
-                    cell.uid = cellUid; // 设置 uid
-                    cell.data = { value: '' }; // 初始化数据
-                    this.cells.set(cellUid, cell); // 将新创建的单元格添加到 cells 中
+                    cell = new Cell(this); // 如果沒有找到對應的單元格，則創建一個新的 Cell 實例
+                    cell.uid = cellUid; // 設置 uid
+                    cell.data = { value: '' }; // 初始化數據
+                    this.cells.set(cellUid, cell); // 將新創建的單元格添加到 cells 中
                 }
                 const cellElement = cell.initCellRender(rowIndex, colIndex);
-                rowElement.appendChild(cellElement);    // 调用 Cell 的 initCellRender 方法，仍然需要传递 rowIndex, colIndex 用于渲染单元格内容
+                rowElement.appendChild(cellElement);    // 調用 Cell 的 initCellRender 方法，仍然需要傳遞 rowIndex, colIndex 用於渲染單元格內容
                 if (cellEventHandler) {
                     cellEventHandler(cell);
                 }
             });
-            tbody.appendChild(rowElement); // 将 rowElement 添加到 tbody 中
+            tbody.appendChild(rowElement); // 將 rowElement 添加到 tbody 中
         });
 
-        // 若无上一轮数据，则不进行高亮，直接返回
+        // 若無上一輪數據，則不進行高亮，直接返回
         if (!prevHashSheetsMap) return this.element;
 
-        // 当当前或上一轮表格都只有表头（或为空）时，直接返回（不做 keep-all 处理）
+        // 噹噹前或上一輪表格都只有表頭（或為空）時，直接返回（不做 keep-all 處理）
         if ((currentHashSheet.length < 2) && (lastHashSheet.length < 2)) {
             renderHashSheet[0].forEach((hash) => {
                 const sheetCell = this.cells.get(hash);
                 const cellElement = sheetCell?.element;
                 cellElement.classList.add('keep-all-item');
             })
-            return this.element; // 表格内容为空时不执行后续逻辑，提升健壮性
+            return this.element; // 表格內容為空時不執行後續邏輯，提升健壯性
         }
 
         const lastHashSheetFlat = lastHashSheet.flat();
 
-        // 3) 为每个单元格打上变化类型标记（基于渲染副本）
+        // 3) 為每個單元格打上變化類型標記（基於渲染副本）
         const changeSheet = renderHashSheet.map((row) => {
             const isNewRow = !lastHashSheetFlat.includes(row?.[0]);
             const isDeletedRow = deleteRowFirstHashes.includes(row?.[0]);
@@ -130,7 +130,7 @@ export class Sheet extends SheetBase {
             })
         });
 
-        // 4) 根据变化类型为元素添加样式类
+        // 4) 根據變化類型為元素添加樣式類
         let isKeepAllSheet = true;
         let isKeepAllCol = Array.from({ length: changeSheet[0].length }, (_, i) => i < 2 ? false : true);
         changeSheet.forEach((row, rowIndex) => {
@@ -186,7 +186,7 @@ export class Sheet extends SheetBase {
     }
 
     /**
-     * 保存表格数据
+     * 保存表格數據
      * @returns {Sheet|boolean}
      */
     save(targetPiece = USER.getChatPiece()?.piece, manualSave = false) {
@@ -202,66 +202,66 @@ export class Sheet extends SheetBase {
             }
             BASE.sheetsData.context = sheets;
             if (!targetPiece) {
-                console.log("没用消息能承载hash_sheets数据，不予保存")
+                console.log("沒用消息能承載hash_sheets數據，不予保存")
                 return this
             }
             if (!targetPiece.hash_sheets) targetPiece.hash_sheets = {};
             targetPiece.hash_sheets[this.uid] = this.hashSheet?.map(row => row.map(hash => hash));
-            console.log('保存表格数据', targetPiece, this.hashSheet);
+            console.log('保存表格數據', targetPiece, this.hashSheet);
             if (!manualSave) USER.saveChat();
 
             return this;
         } catch (e) {
-            EDITOR.error(`保存模板失败`, e.message, e);
+            EDITOR.error(`保存模板失敗`, e.message, e);
             return false;
         }
     }
 
     /**
-     * 创建新的 Sheet 实例
-     * @returns {Sheet} - 返回新的 Sheet 实例
+     * 創建新的 Sheet 實例
+     * @returns {Sheet} - 返回新的 Sheet 實例
      */
     createNewSheet(column = 2, row = 2, isSave = true) {
-        this.init(column, row);     // 初始化基本数据结构
+        this.init(column, row);     // 初始化基本數據結構
         this.uid = `sheet_${SYSTEM.generateRandomString(8)}`;
         this.name = `新表格_${this.uid.slice(-4)}`;
-        if (isSave) this.save();    // 保存新创建的 Sheet
-        return this;                // 返回 Sheet 实例自身
+        if (isSave) this.save();    // 保存新創建的 Sheet
+        return this;                // 返回 Sheet 實例自身
     }
 
     /**
-     * 获取表格内容的提示词，可以通过指定['title', 'node', 'headers', 'rows', 'editRules']中的部分，只获取部分内容
-     * @returns 表格内容提示词
+     * 獲取表格內容的提示詞，可以通過指定['title', 'node', 'headers', 'rows', 'editRules']中的部分，只獲取部分內容
+     * @returns 表格內容提示詞
      */
     getTableText(index, customParts = ['title', 'node', 'headers', 'rows', 'editRules']) {
-        console.log('获取表格内容提示词', this)
-        if (this.triggerSend && this.triggerSendDeep < 1) return ''; // 如果触发深度=0，则不发送，可以用作信息一览表
+        console.log('獲取表格內容提示詞', this)
+        if (this.triggerSend && this.triggerSendDeep < 1) return ''; // 如果觸發深度=0，則不發送，可以用作信息一覽表
         const title = `* ${index}:${this.name}\n`;
-        const node = this.source.data.note && this.source.data.note !== '' ? '【说明】' + this.source.data.note + '\n' : '';
+        const node = this.source.data.note && this.source.data.note !== '' ? '【說明】' + this.source.data.note + '\n' : '';
         const headers = "rowIndex," + this.getCellsByRowIndex(0).slice(1).map((cell, index) => index + ':' + cell.data.value).join(',') + '\n';
         let rows = this.getSheetCSV()
         const editRules = this.#getTableEditRules() + '\n';
-        // 新增触发式表格内容发送，检索聊天内容的角色名
+        // 新增觸發式表格內容發送，檢索聊天內容的角色名
 
 
         if (rows && this.triggerSend) {
             const chats = USER.getContext().chat;
-            console.log("进入触发发送模式,测试获取chats", chats)
-            // 提取所有聊天内容中的 content 值
+            console.log("進入觸發發送模式,測試獲取chats", chats)
+            // 提取所有聊天內容中的 content 值
             const chat_content = getLatestChatHistory(chats, this.triggerSendDeep)
-            console.log('获取聊天内容: ', chat_content)
-            console.log("聊天内容类型:", typeof (chat_content))
+            console.log('獲取聊天內容: ', chat_content)
+            console.log("聊天內容類型:", typeof (chat_content))
             const rowsArray = rows.split('\n').filter(line => {
                 line = line.trim();
                 if (!line) return false;
                 const parts = line.split(',');
-                const str1 = parts?.[1] ?? ""; // 字符串1对应索引1
+                const str1 = parts?.[1] ?? ""; // 字符串1對應索引1
                 return chat_content.includes(str1);
             });
             rows = rowsArray.join('\n');
         }
         let result = '';
-        console.log('测试获取表格内容提示词', customParts, result, this);
+        console.log('測試獲取表格內容提示詞', customParts, result, this);
         if (customParts.includes('title')) {
             result += title;
         }
@@ -269,7 +269,7 @@ export class Sheet extends SheetBase {
             result += node;
         }
         if (customParts.includes('headers')) {
-            result += '【表格内容】\n' + headers;
+            result += '【表格內容】\n' + headers;
         }
         if (customParts.includes('rows')) {
             result += rows;
@@ -282,8 +282,8 @@ export class Sheet extends SheetBase {
 
 
     /**
-     * 获取表格的content数据（与旧版兼容）
-     * @returns {string[][]} - 返回表格的content数据
+     * 獲取表格的content數據（與舊版兼容）
+     * @returns {string[][]} - 返回表格的content數據
      */
     getContent(withHead = false) {
         if (!withHead && this.isEmpty()) return [];
@@ -295,7 +295,7 @@ export class Sheet extends SheetBase {
             })
         );
 
-        // 去掉每一行的第一个元素
+        // 去掉每一行的第一個元素
         const trimmedContent = content.map(row => row.slice(1));
         if (!withHead) return trimmedContent.slice(1);
         return content;
@@ -318,7 +318,7 @@ export class Sheet extends SheetBase {
             content: this.getContent()
         }
     }
-    /** _______________________________________ 以下函数不进行外部调用 _______________________________________ */
+    /** _______________________________________ 以下函數不進行外部調用 _______________________________________ */
 
     #load(target) {
         if (target == null) {
@@ -330,11 +330,11 @@ export class Sheet extends SheetBase {
                 this.loadJson(targetSheetData)
                 return this;
             }
-            throw new Error('未找到对应的模板');
+            throw new Error('未找到對應的模板');
         }
         if (typeof target === 'object') {
             if (target.domain === SheetBase.SheetDomain.global) {
-                console.log('从模板转化表格', target, this);
+                console.log('從模板轉化表格', target, this);
                 this.loadJson(target)
                 this.domain = 'chat'
                 this.uid = `sheet_${SYSTEM.generateRandomString(8)}`;
@@ -348,23 +348,23 @@ export class Sheet extends SheetBase {
         }
     }
     /**
-     * 获取表格编辑规则提示词
+     * 獲取表格編輯規則提示詞
      * @returns
      */
     #getTableEditRules() {
         const source = this.source;
-        if (this.required && this.isEmpty()) return '【增删改触发条件】\n插入：' + source.data.initNode + '\n'
+        if (this.required && this.isEmpty()) return '【增刪改觸發條件】\n插入：' + source.data.initNode + '\n'
         else {
-            let editRules = '【增删改触发条件】\n'
+            let editRules = '【增刪改觸發條件】\n'
             if (source.data.insertNode) editRules += ('插入：' + source.data.insertNode + '\n')
             if (source.data.updateNode) editRules += ('更新：' + source.data.updateNode + '\n')
-            if (source.data.deleteNode) editRules += ('删除：' + source.data.deleteNode + '\n')
+            if (source.data.deleteNode) editRules += ('刪除：' + source.data.deleteNode + '\n')
             return editRules
         }
     }
 
     /**
-     * 初始化hashSheet，只保留表头
+     * 初始化hashSheet，只保留表頭
      */
     initHashSheet() {
         this.hashSheet = [this.hashSheet[0].map(uid => uid)];
@@ -372,7 +372,7 @@ export class Sheet extends SheetBase {
     }
 
     /**
-     * 根据 "A1" 格式的地址获取单元格
+     * 根據 "A1" 格式的地址獲取單元格
      * @param {string} address - 例如 "A1", "B2"
      * @returns {Cell|null}
      */
@@ -400,9 +400,9 @@ export class Sheet extends SheetBase {
 }
 
 /**
- * 获取制定深度的聊天历史内容
- * @param {当前聊天文件} chat
- * @param {扫描深度} deep
+ * 獲取制定深度的聊天曆史內容
+ * @param {當前聊天文件} chat
+ * @param {掃描深度} deep
  * @returns string
  */
 function getLatestChatHistory(chat, deep) {
@@ -410,9 +410,9 @@ function getLatestChatHistory(chat, deep) {
 
     let collected = "";
     const floors = filteredChat.length
-    // 从最新记录开始逆序遍历，最大不超过聊天记录最大楼层
+    // 從最新記錄開始逆序遍歷，最大不超過聊天記錄最大樓層
     for (let i = 0; i < Math.min(deep, floors); i++) {
-        // 格式化消息并清理标签
+        // 格式化消息並清理標籤
         const currentStr = `${filteredChat[floors - i - 1].mes}`
             .replace(/<tableEdit>[\s\S]*?<\/tableEdit>/g, '');
         collected += currentStr;

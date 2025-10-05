@@ -2,7 +2,7 @@ import {DERIVED, EDITOR, SYSTEM, USER} from "../../core/manager.js";
 import {getChatSheetsView} from "../editor/chatSheetsDataView.js";
 import {getEditView, updateTableContainerPosition} from "../editor/tableTemplateEditView.js";
 
-// 全局变量定义 (保持不变)
+// 全局變量定義 (保持不變)
 let tableDrawer = null;
 let tableDrawerIcon = null;
 let tableDrawerContent = null;
@@ -17,7 +17,7 @@ let tableViewDom = null;
 let tableEditDom = null;
 let settingContainer = null;
 
-// 新增：缓存内容容器的 jQuery 对象
+// 新增：緩存內容容器的 jQuery 對象
 let databaseContentDiv = null;
 let editorContentDiv = null;
 let settingContentDiv = null;
@@ -29,8 +29,8 @@ let isEventListenersBound = false;
 let currentActiveButton = null; // Track currently active button
 
 /**
- * 更新按钮选中状态 (保持不变)
- * @param {jQuery} selectedButton 当前选中的按钮
+ * 更新按鈕選中狀態 (保持不變)
+ * @param {jQuery} selectedButton 當前選中的按鈕
  */
 function updateButtonStates(selectedButton) {
     if (currentActiveButton && currentActiveButton.is(selectedButton)) {
@@ -45,14 +45,14 @@ function updateButtonStates(selectedButton) {
 }
 
 /**
- * 初始化应用头部表格抽屉 (只调用一次)
+ * 初始化應用頭部表格抽屜 (只調用一次)
  */
 export async function initAppHeaderTableDrawer() {
     if (isEventListenersBound) {
         return;
     }
 
-    // DOM 元素选择 (只执行一次)
+    // DOM 元素選擇 (只執行一次)
     tableDrawer = $('#table_database_settings_drawer');
     tableDrawerIcon = $('#table_drawer_icon');
     tableDrawerContent = $('#table_drawer_content');
@@ -63,11 +63,11 @@ export async function initAppHeaderTableDrawer() {
     inlineDrawerHeaderContent = $('#inline_drawer_header_content');
     tableDrawerContentHeader = $('#table_drawer_content_header');
 
-    // DOM 修改 (只执行一次)
+    // DOM 修改 (只執行一次)
     $('.fa-panorama').removeClass('fa-panorama').addClass('fa-image');
     $('.fa-user-cog').removeClass('fa-user-cog').addClass('fa-user');
 
-    // 异步获取内容 (只执行一次)
+    // 異步獲取內容 (只執行一次)
     if (tableViewDom === null) {
         tableViewDom = await getChatSheetsView(-1);
     }
@@ -80,61 +80,61 @@ export async function initAppHeaderTableDrawer() {
         settingContainer = header.append($('.memory_enhancement_container').find('#memory_enhancement_settings_inline_drawer_content'));
     }
 
-    // 创建容器 div 并将内容包裹起来 (只执行一次)
-    // **** 修改点：创建时就缓存 jQuery 对象 ****
+    // 創建容器 div 並將內容包裹起來 (只執行一次)
+    // **** 修改點：創建時就緩存 jQuery 對象 ****
     databaseContentDiv = $(`<div id="database-content" style="width: 100%; height: 100%; overflow: hidden;"></div>`).append(tableViewDom);
     editorContentDiv = $(`<div id="editor-content" style="width: 100%; height: 100%; display: none; overflow: hidden;"></div>`).append(tableEditDom);
     settingContentDiv = $(`<div id="setting-content" style="width: 100%; height: 100%; display: none; overflow: hidden;"></div>`).append(settingContainer);
 
-    // 将所有内容容器添加到 appHeaderTableContainer 中 (只执行一次)
+    // 將所有內容容器添加到 appHeaderTableContainer 中 (只執行一次)
     appHeaderTableContainer.append(databaseContentDiv);
     appHeaderTableContainer.append(editorContentDiv);
     appHeaderTableContainer.append(settingContentDiv);
 
-    // 初始化按钮状态 (只执行一次)
+    // 初始化按鈕狀態 (只執行一次)
     updateButtonStates(databaseButton);
 
     $('#tableUpdateTag').click(function() {
         $('#extensions_details').trigger('click');
     });
 
-    // **** 修改点：按钮点击事件调用新的 switchContent 函数 ****
+    // **** 修改點：按鈕點擊事件調用新的 switchContent 函數 ****
     databaseButton.on('click', function() {
         if (updateButtonStates(databaseButton)) {
-            switchContent(databaseContentDiv); // 传入缓存的 jQuery 对象
+            switchContent(databaseContentDiv); // 傳入緩存的 jQuery 對象
         }
     });
 
     editorButton.on('click', function() {
         if (updateButtonStates(editorButton)) {
-            switchContent(editorContentDiv); // 传入缓存的 jQuery 对象
+            switchContent(editorContentDiv); // 傳入緩存的 jQuery 對象
             // updateTableContainerPosition();
         }
     });
 
     settingButton.on('click', function() {
         if (updateButtonStates(settingButton)) {
-            switchContent(settingContentDiv); // 传入缓存的 jQuery 对象
+            switchContent(settingContentDiv); // 傳入緩存的 jQuery 對象
         }
     });
 
     isEventListenersBound = true;
 
-    // 移除旧版本元素 (只执行一次)
+    // 移除舊版本元素 (只執行一次)
     $('.memory_enhancement_container').remove();
 }
 
 /**
- * 打开/关闭应用头部表格抽屉 (保持不变)
+ * 打開/關閉應用頭部表格抽屜 (保持不變)
  */
 export async function openAppHeaderTableDrawer(target = undefined) {
     if (!isEventListenersBound) {
         await initAppHeaderTableDrawer();
     }
 
-    // 如果目标是设置按钮，则直接打开设置抽屉
+    // 如果目標是設置按鈕，則直接打開設置抽屜
     if (tableDrawerIcon.hasClass('closedIcon')) {
-        // 关闭其他抽屉
+        // 關閉其他抽屜
         $('.openDrawer').not('#table_drawer_content').not('.pinnedOpen').addClass('resizing').each((_, el) => {
             EDITOR.slideToggle(el, {
                 ...EDITOR.getSlideToggleOptions(),
@@ -146,7 +146,7 @@ export async function openAppHeaderTableDrawer(target = undefined) {
         $('.openIcon').not('#table_drawer_icon').not('.drawerPinnedOpen').toggleClass('closedIcon openIcon');
         $('.openDrawer').not('#table_drawer_content').not('.pinnedOpen').toggleClass('closedDrawer openDrawer');
 
-        // 打开当前抽屉
+        // 打開當前抽屜
         tableDrawerIcon.toggleClass('closedIcon openIcon');
         tableDrawerContent.toggleClass('closedDrawer openDrawer');
 
@@ -160,7 +160,7 @@ export async function openAppHeaderTableDrawer(target = undefined) {
         });
 
         if (target) {
-            // 如果目标是设置按钮，则直接打开设置抽屉
+            // 如果目標是設置按鈕，則直接打開設置抽屜
             if (target === 'database') {
                 databaseButton.trigger('click');
             } else if (target === 'setting') {
@@ -170,7 +170,7 @@ export async function openAppHeaderTableDrawer(target = undefined) {
             }
         }
     } else {
-        // 关闭当前抽屉
+        // 關閉當前抽屜
         tableDrawerIcon.toggleClass('openIcon closedIcon');
         tableDrawerContent.toggleClass('openDrawer closedDrawer');
 
@@ -186,35 +186,35 @@ export async function openAppHeaderTableDrawer(target = undefined) {
 }
 
 /**
- * **** 新增：通用的内容切换函数 ****
- * @param {jQuery} targetContent 要显示的目标内容的 jQuery 对象
+ * **** 新增：通用的內容切換函數 ****
+ * @param {jQuery} targetContent 要顯示的目標內容的 jQuery 對象
  */
 async function switchContent(targetContent) {
-    // **** 修改点：直接使用 :visible 伪类，或者维护一个变量记录当前显示的元素 ****
-    // 使用 :visible 仍然需要查询，但比查找所有子元素再过滤要好一点
-    // 或者，可以引入一个变量来跟踪当前显示的div，避免DOM查询
+    // **** 修改點：直接使用 :visible 偽類，或者維護一個變量記錄當前顯示的元素 ****
+    // 使用 :visible 仍然需要查詢，但比查找所有子元素再過濾要好一點
+    // 或者，可以引入一個變量來跟蹤當前顯示的div，避免DOM查詢
     const currentContent = appHeaderTableContainer.children(':visible');
 
-    // 如果目标内容就是当前内容，则不执行操作 (理论上 updateButtonStates 已经处理了，但加一层保险)
+    // 如果目標內容就是當前內容，則不執行操作 (理論上 updateButtonStates 已經處理了，但加一層保險)
     if (currentContent.is(targetContent)) {
         return;
     }
 
-    // 停止当前正在进行的动画 (以防用户快速点击)
-    currentContent.stop(true, false); // 清除动画队列，不跳转到动画末尾
-    targetContent.stop(true, false);  // 清除动画队列，不跳转到动画末尾
+    // 停止當前正在進行的動畫 (以防用戶快速點擊)
+    currentContent.stop(true, false); // 清除動畫隊列，不跳轉到動畫末尾
+    targetContent.stop(true, false);  // 清除動畫隊列，不跳轉到動畫末尾
 
     if (currentContent.length > 0) {
-        // **** 修改点：简化动画链，移除 .delay().hide(0) ****
-        // slideUp 会在动画结束后自动设置 display: none
+        // **** 修改點：簡化動畫鏈，移除 .delay().hide(0) ****
+        // slideUp 會在動畫結束後自動設置 display: none
         currentContent.slideUp({
             duration: timeOut,
             easing: easing,
-            // queue: false // 如果希望动画不排队，可以考虑，但可能导致视觉效果重叠
+            // queue: false // 如果希望動畫不排隊，可以考慮，但可能導致視覺效果重疊
         });
     }
 
-    // 使用 slideDown 显示目标内容
+    // 使用 slideDown 顯示目標內容
     targetContent.slideDown({
         duration: timeOut,
         easing: easing,

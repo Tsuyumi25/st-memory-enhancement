@@ -27,7 +27,7 @@ const histories = `
     z-index: 999;
 }
 
-/* 使.history-tabs的滚动条显示在上方 */
+/* 使.history-tabs的滾動條顯示在上方 */
 .history-tabs::-webkit-scrollbar {
 
 }
@@ -65,7 +65,7 @@ const histories = `
 .history-cell-list {
     overflow-y: auto;
     width: 100%;
-    /* 防止内容跳动 */
+    /* 防止內容跳動 */
     will-change: transform;
     transform: translateZ(0);
 }
@@ -106,20 +106,20 @@ const histories = `
 }
 </style>
 <div class="table-history">
-    <h3>表格单元格历史记录</h3>
+    <h3>表格單元格歷史記錄</h3>
     <div class="history-tabs">
-        <!-- 动态生成tabs -->
+        <!-- 動態生成tabs -->
     </div>
     <div class="table-history-content">
         <div class="history-sheets-content">
-            <!-- 动态生成的表格历史记录内容 -->
+            <!-- 動態生成的表格歷史記錄內容 -->
         </div>
     </div>
 </div>
 `
 
 function scrollToBottom(container) {
-    // 在弹窗显示后滚动到底部
+    // 在彈窗顯示後滾動到底部
     const contentContainer = $(container).find('.table-history-content');
     contentContainer.scrollTop(contentContainer[0].scrollHeight);
 }
@@ -129,25 +129,25 @@ async function updateTableHistoryData(container) {
     const sheetsData = BASE.getChatSheets();
     if (!piece || !piece.hash_sheets) return;
 
-    // 获取内容容器
+    // 獲取內容容器
     const contentContainer = $(container).find('.table-history-content');
     const tabsContainer = $(container).find('.history-tabs');
     const sheetsContainer = $(contentContainer).find('.history-sheets-content');
 
-    // 清空现有内容
+    // 清空現有內容
     tabsContainer.empty();
     sheetsContainer.empty();
 
-    // 如果没有表格数据，显示提示
+    // 如果沒有表格數據，顯示提示
     if (!sheetsData || sheetsData.length === 0) {
-        sheetsContainer.append('<div class="history-empty">没有可显示的历史数据</div>');
+        sheetsContainer.append('<div class="history-empty">沒有可顯示的歷史數據</div>');
         return;
     }
 
-    // 有效的表格计数（用于处理首个激活标签）
+    // 有效的表格計數（用於處理首個激活標籤）
     let validSheetCount = 0;
 
-    // 遍历所有表格
+    // 遍歷所有表格
     sheetsData.forEach((sheetData, index) => {
         if (!sheetData.cellHistory || sheetData.cellHistory.length === 0) return;
 
@@ -155,18 +155,18 @@ async function updateTableHistoryData(container) {
         const sheetId = `history-sheet-${index}`;
         validSheetCount++;
 
-        // 创建Tab
+        // 創建Tab
         const tab = $(`<div class="history-tab" data-target="${sheetId}">#${index} ${sheetName}</div>`);
         if (validSheetCount === 1) {
             tab.addClass('active');
         }
         tabsContainer.append(tab);
 
-        // 创建表格内容区域
+        // 創建表格內容區域
         const sheetContainer = $(`<div id="${sheetId}" class="history-sheet-container ${validSheetCount === 1 ? 'active' : ''}"></div>`);
         const cellListContainer = $('<div class="history-cell-list"></div>');
 
-        // 计数有效的历史记录数量
+        // 計數有效的歷史記錄數量
         let validHistoryCount = 0;
 
         sheetData.cellHistory.forEach(cell => {
@@ -174,13 +174,13 @@ async function updateTableHistoryData(container) {
             const [rowIndex, colIndex] = cellInstance.position;
             // console.log(rowIndex, colIndex, cellInstance);
 
-            // 只显示有值的单元格
+            // 只顯示有值的單元格
             if (!cell.data || !cell.data.value) return;
 
-            // // 跳过第一行第一列（表格原始单元格）
+            // // 跳過第一行第一列（表格原始單元格）
             // if (rowIndex === 0 && colIndex === 0) return;
 
-            // 创建位置显示
+            // 創建位置顯示
             const positionDisplay = () => {
                 if (rowIndex === 0 && colIndex === 0) {
                     return `<span style="color: var(--SmartThemeEmColor);">表格源</span>`;
@@ -191,10 +191,10 @@ async function updateTableHistoryData(container) {
                 } else if (rowIndex > 0 && colIndex > 0) {
                     return `<span style="color: #4C8BF5;">${getColumnLetter(colIndex-1)}</span><span style="color: #34A853;">${rowIndex}</span>`;
                 }
-                return '<span style="color: #EA4335;">旧数据</span>';
+                return '<span style="color: #EA4335;">舊數據</span>';
             }
 
-            // 创建历史条目
+            // 創建歷史條目
             const historyItem = $('<div class="history-cell-item"></div>');
             const positionElement = $(`<div class="history-cell-position">${positionDisplay()}</div>`);
             const valueElement = $(`<div class="history-cell-value">${cell.data.value}</div>`);
@@ -208,38 +208,38 @@ async function updateTableHistoryData(container) {
             validHistoryCount++;
         });
 
-        // 如果没有历史条目，显示提示
+        // 如果沒有歷史條目，顯示提示
         if (validHistoryCount === 0) {
-            cellListContainer.append('<div class="history-empty">此表格没有历史数据</div>');
+            cellListContainer.append('<div class="history-empty">此表格沒有歷史數據</div>');
         }
 
         sheetContainer.append(cellListContainer);
         sheetsContainer.append(sheetContainer);
     });
 
-    // 如果没有任何表格有历史数据，显示提示
+    // 如果沒有任何表格有歷史數據，顯示提示
     if (validSheetCount === 0) {
-        sheetsContainer.append('<div class="history-empty">没有可显示的历史数据</div>');
+        sheetsContainer.append('<div class="history-empty">沒有可顯示的歷史數據</div>');
     }
 
-    // 添加标签切换事件
+    // 添加標籤切換事件
     tabsContainer.find('.history-tab').on('click', function() {
-        // 移除所有活跃状态
+        // 移除所有活躍狀態
         tabsContainer.find('.history-tab').removeClass('active');
         sheetsContainer.find('.history-sheet-container').removeClass('active');
 
-        // 添加当前项的活跃状态
+        // 添加當前項的活躍狀態
         $(this).addClass('active');
         const targetId = $(this).data('target');
         $(`#${targetId}`).addClass('active');
 
-        // 滚动内容区域到底部
+        // 滾動內容區域到底部
         scrollToBottom(container);
     });
 }
 
 /**
- * 打开表格编辑历史记录弹窗
+ * 打開表格編輯歷史記錄彈窗
  * */
 export async function openTableHistoryPopup(){
     const tableHistoryPopup = new EDITOR.Popup(histories, EDITOR.POPUP_TYPE.TEXT, '', { large: true, wide: true, allowVerticalScrolling: false });

@@ -1,4 +1,4 @@
-# 忽略 .idea 文件夹
+# 忽略 .idea 文件夾
 .idea/
 .tmp/
 temp/

@@ -1,22 +1,22 @@
 import { SYSTEM, USER} from "../core/manager.js";
 
-// /**______________________请注意不要把填写后的API密钥上传了______________________*/
+// /**______________________請注意不要把填寫後的API密鑰上傳了______________________*/
 // /**
-//  * 仅用于测试，请注意不要把填写后的API密钥上传了
+//  * 僅用於測試，請注意不要把填寫後的API密鑰上傳了
 //  * @type {{model_name: string, api_url: string, api_key: string, max_tokens: number, temperature: number, system_prompt: string}}
 //  */
 // const testConfig = {
 //     api_url: "",
 //     api_key: "",
 //     model_name: "gemini-2.0-flash",
-//     system_prompt: "你是一个专业的翻译助手",
+//     system_prompt: "你是一個專業的翻譯助手",
 //     temperature: 0.7,
 //     max_tokens: 2000,
 // };
 
 export async function rollbackVersion() {
-    // 弹出确认
-    if (confirm("初始化2.0表格数据？该操作无法回退！（将销毁当前对话的所有新表数据，清空所有新表格模板，用于模拟回退上一版本，该功能仅用于调试。）")) {
+    // 彈出確認
+    if (confirm("初始化2.0表格數據？該操作無法回退！（將銷燬當前對話的所有新表數據，清空所有新表格模板，用於模擬回退上一版本，該功能僅用於調試。）")) {
         USER.tableBaseSetting.updateIndex = 3
         delete USER.getSettings().table_database_templates
         delete USER.getContext().chatMetadata.sheets
@@ -32,15 +32,15 @@ export async function rollbackVersion() {
 
         USER.saveSettings()
         USER.saveChat();
-        console.log("已清除表格数据: ", USER.getSettings(), USER.getContext().chatMetadata, USER.getChatPiece())
+        console.log("已清除表格數據: ", USER.getSettings(), USER.getContext().chatMetadata, USER.getChatPiece())
         return true
     } else {
-        console.log("用户取消了清除操作")
+        console.log("用戶取消了清除操作")
         return false
     }
 }
 
-/**______________________请注意不要把填写后的API密钥上传了______________________*/
+/**______________________請注意不要把填寫後的API密鑰上傳了______________________*/
 export function functionToBeRegistered() {
     SYSTEM.f(rollbackVersion, "回退上一版本")
     // SYSTEM.f(()=>{
@@ -51,53 +51,53 @@ export function functionToBeRegistered() {
     //     console.log(s[0].cellHistory[0].data.description)
     // }, "打印表格源")
     // SYSTEM.f(()=>{
-    //     EDITOR.info("测试信息")
-    // }, "测试信息")
+    //     EDITOR.info("測試信息")
+    // }, "測試信息")
     // SYSTEM.f(async ()=>{
     //     EDITOR.confirm(
-    //         '执行操作?',
+    //         '執行操作?',
     //         '取消',
-    //         '确认'
+    //         '確認'
     //     ).then((r)=>{
     //         console.log(r)
     //     })
-    // }, "测试confirm")
-    // // 测试非流式API调用
+    // }, "測試confirm")
+    // // 測試非流式API調用
     // SYSTEM.f(async () => {
     //     const llmService = new LLMApiService(testConfig);
     //
     //     try {
-    //         console.log("正在测试 API 连接(非流式模式)...");
+    //         console.log("正在測試 API 連接(非流式模式)...");
     //
-    //         // 测试连接
+    //         // 測試連接
     //         const testResponse = await llmService.testConnection();
-    //         console.log("API 连接测试成功(非流式模式)!", testResponse);
+    //         console.log("API 連接測試成功(非流式模式)!", testResponse);
     //
-    //         // 测试翻译
-    //         console.log("正在测试翻译功能(非流式模式)...");
+    //         // 測試翻譯
+    //         console.log("正在測試翻譯功能(非流式模式)...");
     //         const testText = "This is a test sentence to check if the translation service is working properly.";
     //         const translation = await llmService.callLLM(testText);
     //
-    //         console.log(`翻译测试成功(非流式模式)! 原文: ${testText}, 译文: ${translation}`);
+    //         console.log(`翻譯測試成功(非流式模式)! 原文: ${testText}, 譯文: ${translation}`);
     //     } catch (error) {
-    //         console.log("API 测试失败(非流式模式):", error.message);
+    //         console.log("API 測試失敗(非流式模式):", error.message);
     //         console.error(error);
     //     }
     // }, "llmApi非流式");
     //
-    // // 测试流式API调用
+    // // 測試流式API調用
     // SYSTEM.f(async () => {
     //     const llmService = new LLMApiService(testConfig);
     //
     //     try {
-    //         console.log("正在测试 API 连接(流式模式)...");
+    //         console.log("正在測試 API 連接(流式模式)...");
     //
-    //         // 测试连接(流式模式下仍然使用非流式测试)
+    //         // 測試連接(流式模式下仍然使用非流式測試)
     //         const testResponse = await llmService.testConnection();
-    //         console.log("API 连接测试成功(流式模式)!", testResponse);
+    //         console.log("API 連接測試成功(流式模式)!", testResponse);
     //
-    //         // 测试翻译(流式模式)
-    //         console.log("正在测试翻译功能(流式模式)...");
+    //         // 測試翻譯(流式模式)
+    //         console.log("正在測試翻譯功能(流式模式)...");
     //         const testText = "Abstract. Most 3D Gaussian Splatting (3D-GS) based methods for urban\n" +
     //             "scenes initialize 3D Gaussians directly with 3D LiDAR points, which\n" +
     //             "not only underutilizes LiDAR data capabilities but also overlooks the\n" +
@@ -121,26 +121,26 @@ export function functionToBeRegistered() {
     //             "depth rendering at 90 FPS in resolution of 1920×1280 (Waymo), and\n" +
     //             "120 FPS in resolution of 1600×900 (nuScenes) in urban scenarios.";
     //
-    //         // 流式回调函数
+    //         // 流式回調函數
     //         let fullResponse = "";
     //         const streamCallback = (chunk) => {
     //             fullResponse += chunk;
     //             console.log(fullResponse);
     //         };
     //
-    //         console.log("开始流式传输...");
+    //         console.log("開始流式傳輸...");
     //         const translation = await llmService.callLLM(testText, streamCallback);
     //
-    //         console.log("\n流式传输完成!");
-    //         console.log(`完整译文: ${translation}`);
+    //         console.log("\n流式傳輸完成!");
+    //         console.log(`完整譯文: ${translation}`);
     //     } catch (error) {
-    //         console.log("API 测试失败(流式模式):", error.message);
+    //         console.log("API 測試失敗(流式模式):", error.message);
     //         console.error(error);
     //     }
     // }, "llmApi流式");
     //
-    // // 测试流式API调用
+    // // 測試流式API調用
     // SYSTEM.f(async () => {
     //     console.log(getRequestHeaders())
-    // }, "secrets测试");
+    // }, "secrets測試");
 }

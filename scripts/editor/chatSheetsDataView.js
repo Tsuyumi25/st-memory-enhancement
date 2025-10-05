@@ -24,15 +24,15 @@ const userTableEditInfo = {
 }
 
 /**
- * 复制表格
- * @param {*} tables 所有表格数据
+ * 複製表格
+ * @param {*} tables 所有表格數據
  */
 export async function copyTable() {
     copyTableData = JSON.stringify(getTableJson({ type: 'chatSheets', version: 1 }))
     if (!copyTableData) return
     $('#table_drawer_icon').click()
 
-    EDITOR.confirm(`正在复制表格数据 (#${SYSTEM.generateRandomString(4)})`, '取消', '粘贴到当前对话').then(async (r) => {
+    EDITOR.confirm(`正在複製表格數據 (#${SYSTEM.generateRandomString(4)})`, '取消', '粘貼到當前對話').then(async (r) => {
         if (r) {
             await pasteTable()
         }
@@ -43,85 +43,85 @@ export async function copyTable() {
 }
 
 /**
- * 粘贴表格
- * @param {number} mesId 需要粘贴到的消息id
+ * 粘貼表格
+ * @param {number} mesId 需要粘貼到的消息id
  * @param {Element} viewSheetsContainer 表格容器DOM
  */
 async function pasteTable() {
     if (USER.getContext().chat.length === 0) {
-        EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
+        EDITOR.error("沒有記錄載體，表格是保存在聊天記錄中的，請聊至少一輪後再重試")
         return
     }
-    const confirmation = await EDITOR.callGenericPopup('粘贴会清空原有的表格数据，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
+    const confirmation = await EDITOR.callGenericPopup('粘貼會清空原有的表格數據，是否繼續？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "繼續", cancelButton: "取消" });
     if (confirmation) {
         if (copyTableData) {
             const tables = JSON.parse(copyTableData)
-            if (!tables.mate === 'chatSheets') return EDITOR.error("导入失败：文件格式不正确")
+            if (!tables.mate === 'chatSheets') return EDITOR.error("導入失敗：文件格式不正確")
             BASE.applyJsonToChatSheets(tables)
             await renderSheetsDOM()
-            EDITOR.success('粘贴成功')
+            EDITOR.success('粘貼成功')
         } else {
-            EDITOR.error("粘贴失败：剪切板没有表格数据")
+            EDITOR.error("粘貼失敗：剪切板沒有表格數據")
         }
     }
 }
 
 /**
- * 导入表格
- * @param {number} mesId 需要导入表格的消息id
+ * 導入表格
+ * @param {number} mesId 需要導入表格的消息id
  */
 async function importTable(mesId, viewSheetsContainer) {
     if (mesId === -1) {
-        EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
+        EDITOR.error("沒有記錄載體，表格是保存在聊天記錄中的，請聊至少一輪後再重試")
         return
     }
 
-    // 1. 创建一个 input 元素，类型设置为 'file'，用于文件选择
+    // 1. 創建一個 input 元素，類型設置為 'file'，用於文件選擇
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    // 设置 accept 属性，限制只能选择 JSON 文件，提高用户体验
+    // 設置 accept 屬性，限制只能選擇 JSON 文件，提高用戶體驗
     fileInput.accept = '.json';
 
-    // 2. 添加事件监听器，监听文件选择的变化 (change 事件)
+    // 2. 添加事件監聽器，監聽文件選擇的變化 (change 事件)
     fileInput.addEventListener('change', function (event) {
-        // 获取用户选择的文件列表 (FileList 对象)
+        // 獲取用戶選擇的文件列表 (FileList 對象)
         const files = event.target.files;
 
-        // 检查是否选择了文件
+        // 檢查是否選擇了文件
         if (files && files.length > 0) {
-            // 获取用户选择的第一个文件 (这里假设只选择一个 JSON 文件)
+            // 獲取用戶選擇的第一個文件 (這裡假設只選擇一個 JSON 文件)
             const file = files[0];
 
-            // 3. 创建 FileReader 对象，用于读取文件内容
+            // 3. 創建 FileReader 對象，用於讀取文件內容
             const reader = new FileReader();
 
-            // 4. 定义 FileReader 的 onload 事件处理函数
-            // 当文件读取成功后，会触发 onload 事件
+            // 4. 定義 FileReader 的 onload 事件處理函數
+            // 當文件讀取成功後，會觸發 onload 事件
             reader.onload = async function (loadEvent) {
-                const button = { text: '导入模板及数据', result: 3 }
-                const popup = new EDITOR.Popup("请选择导入的部分", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "导入模板及数据", cancelButton: "取消" });
+                const button = { text: '導入模板及數據', result: 3 }
+                const popup = new EDITOR.Popup("請選擇導入的部分", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "導入模板及數據", cancelButton: "取消" });
                 const result = await popup.show()
                 if (result) {
                     const tables = JSON.parse(loadEvent.target.result)
-                    console.log("导入内容", tables, tables.mate, !(tables.mate === 'chatSheets'))
-                    if (!(tables.mate?.type === 'chatSheets')) return EDITOR.error("导入失败：文件格式不正确", "请检查你导入的是否是表格数据")
+                    console.log("導入內容", tables, tables.mate, !(tables.mate === 'chatSheets'))
+                    if (!(tables.mate?.type === 'chatSheets')) return EDITOR.error("導入失敗：文件格式不正確", "請檢查你導入的是否是表格數據")
                     if (result === 3)
                         BASE.applyJsonToChatSheets(tables, "data")
                     else
                         BASE.applyJsonToChatSheets(tables)
                     await renderSheetsDOM()
-                    EDITOR.success('导入成功')
+                    EDITOR.success('導入成功')
                 }
             };
-            reader.readAsText(file, 'UTF-8'); // 建议指定 UTF-8 编码，确保中文等字符正常读取
+            reader.readAsText(file, 'UTF-8'); // 建議指定 UTF-8 編碼，確保中文等字符正常讀取
         }
     });
     fileInput.click();
 }
 
 /**
- * 导出表格
- * @param {Array} tables 所有表格数据
+ * 導出表格
+ * @param {Array} tables 所有表格數據
  */
 async function exportTable() {
     const jsonTables = getTableJson({ type: 'chatSheets', version: 1 })
@@ -131,22 +131,22 @@ async function exportTable() {
     const url = URL.createObjectURL(blob);
     const downloadLink = document.createElement('a');
     downloadLink.href = url;
-    downloadLink.download = 'table_data.json'; // 默认文件名
-    document.body.appendChild(downloadLink); // 必须添加到 DOM 才能触发下载
+    downloadLink.download = 'table_data.json'; // 默認文件名
+    document.body.appendChild(downloadLink); // 必須添加到 DOM 才能觸發下載
     downloadLink.click();
-    document.body.removeChild(downloadLink); // 下载完成后移除
+    document.body.removeChild(downloadLink); // 下載完成後移除
 
-    URL.revokeObjectURL(url); // 释放 URL 对象
+    URL.revokeObjectURL(url); // 釋放 URL 對象
 
-    EDITOR.success('已导出');
+    EDITOR.success('已導出');
 }
 
 /**
- * 获取表格Json数据
+ * 獲取表格Json數據
  */
 function getTableJson(mate) {
     if (!DERIVED.any.renderingSheets || DERIVED.any.renderingSheets.length === 0) {
-        EDITOR.warning('当前表格没有数据，无法导出');
+        EDITOR.warning('當前表格沒有數據，無法導出');
         return;
     }
     const sheets = DERIVED.any.renderingSheets.filter(sheet => sheet.enable)
@@ -166,7 +166,7 @@ function getTableJson(mate) {
  */
 async function clearTable(mesId, viewSheetsContainer) {
     if (mesId === -1) return
-    const confirmation = await EDITOR.callGenericPopup('清空当前对话的所有表格数据，并重置历史记录，该操作无法回退，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
+    const confirmation = await EDITOR.callGenericPopup('清空當前對話的所有表格數據，並重置歷史記錄，該操作無法回退，是否繼續？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "繼續", cancelButton: "取消" });
     if (confirmation) {
         await USER.getContext().chat.forEach((piece => {
             if (piece.hash_sheets) {
@@ -178,37 +178,37 @@ async function clearTable(mesId, viewSheetsContainer) {
             USER.saveSettings()
             USER.saveChat();
             refreshContextView()
-            EDITOR.success("表格数据清除成功")
-            console.log("已清除表格数据")
+            EDITOR.success("表格數據清除成功")
+            console.log("已清除表格數據")
         }, 100)
     }
 }
 
 /**
- * 设置表格编辑Tips
- * @param {Element} tableEditTips 表格编辑提示DOM
+ * 設置表格編輯Tips
+ * @param {Element} tableEditTips 表格編輯提示DOM
  */
 function setTableEditTips(tableEditTips) {
     /* if (!tableEditTips || tableEditTips.length === 0) {
         console.error('tableEditTips is null or empty jQuery object');
         return;
     }
-    const tips = $(tableEditTips); // 确保 tableEditTips 是 jQuery 对象
+    const tips = $(tableEditTips); // 確保 tableEditTips 是 jQuery 對象
     tips.empty();
     if (USER.tableBaseSetting.isExtensionAble === false) {
-        tips.append('目前插件已关闭，将不会要求AI更新表格。');
+        tips.append('目前插件已關閉，將不會要求AI更新表格。');
         tips.css("color", "rgb(211 39 39)");
     } else if (userTableEditInfo.editAble) {
-        tips.append('点击单元格选择编辑操作。绿色单元格为本轮插入，蓝色单元格为本轮修改。');
+        tips.append('點擊單元格選擇編輯操作。綠色單元格為本輪插入，藍色單元格為本輪修改。');
         tips.css("color", "lightgreen");
     } else {
-        tips.append('此表格为中间表格，为避免混乱，不可被编辑和粘贴。你可以打开最新消息的表格进行编辑');
+        tips.append('此表格為中間表格，為避免混亂，不可被編輯和粘貼。你可以打開最新消息的表格進行編輯');
         tips.css("color", "lightyellow");
     } */
 }
 
 async function cellDataEdit(cell) {
-    const result = await EDITOR.callGenericPopup("编辑单元格", EDITOR.POPUP_TYPE.INPUT, cell.data.value, { rows: 3 })
+    const result = await EDITOR.callGenericPopup("編輯單元格", EDITOR.POPUP_TYPE.INPUT, cell.data.value, { rows: 3 })
     if (result) {
         cell.editCellData({ value: result })
         refreshContextView();
@@ -221,17 +221,17 @@ async function columnDataEdit(cell) {
     const columnEditor = `
 <div class="column-editor">
     <div class="column-editor-header">
-        <h3>编辑列数据</h3>
+        <h3>編輯列數據</h3>
     </div>
     <div class="column-editor-body">
         <div class="column-editor-content">
-            <label for="column-editor-input">列数据:</label>
+            <label for="column-editor-input">列數據:</label>
             <textarea id="column-editor-input" rows="5"></textarea>
         </div>
     </div>
 </div>
 `
-    const columnCellDataPopup = new EDITOR.Popup(columnEditor, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "应用修改", cancelButton: "取消" });
+    const columnCellDataPopup = new EDITOR.Popup(columnEditor, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "應用修改", cancelButton: "取消" });
     const historyContainer = $(columnCellDataPopup.dlg)[0];
 
     await columnCellDataPopup.show();
@@ -245,7 +245,7 @@ async function columnDataEdit(cell) {
 function batchEditMode(cell) {
     DERIVED.any.batchEditMode = true;
     DERIVED.any.batchEditModeSheet = cell.parent;
-    EDITOR.confirm(`正在编辑 #${cell.parent.name} 的行`, '取消', '完成').then((r) => {
+    EDITOR.confirm(`正在編輯 #${cell.parent.name} 的行`, '取消', '完成').then((r) => {
         DERIVED.any.batchEditMode = false;
         DERIVED.any.batchEditModeSheet = null;
         renderSheetsDOM();
@@ -253,13 +253,13 @@ function batchEditMode(cell) {
     renderSheetsDOM();
 }
 
-// 新的事件处理函数
+// 新的事件處理函數
 export function cellClickEditModeEvent(cell) {
     cell.element.style.cursor = 'pointer'
     if (cell.type === Cell.CellType.row_header) {
         cell.element.textContent = ''
 
-        // 在 cell.element 中添加三个 div，一个用于显示排序，一个用于显示锁定按钮，一个用于显示删除按钮
+        // 在 cell.element 中添加三個 div，一個用於顯示排序，一個用於顯示鎖定按鈕，一個用於顯示刪除按鈕
         const containerDiv = $(`<div class="flex-container" style="display: flex; flex-direction: row; justify-content: space-between; width: 100%;"></div>`)
         const rightDiv = $(`<div class="flex-container" style="margin-right: 3px"></div>`)
         const indexDiv = $(`<span class="menu_button_icon interactable" style="margin: 0; padding: 0 6px; cursor: move; color: var(--SmartThemeBodyColor)">${cell.position[0]}</span>`)
@@ -319,8 +319,8 @@ export function cellClickEditModeEvent(cell) {
     })
 }
 
-async function confirmAction(event, text = '是否继续该操作？') {
-    const confirmation = new EDITOR.Popup(text, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
+async function confirmAction(event, text = '是否繼續該操作？') {
+    const confirmation = new EDITOR.Popup(text, EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "繼續", cancelButton: "取消" });
 
     await confirmation.show();
     if (!confirmation.result) return { filterData: null, confirmation: false };
@@ -332,7 +332,7 @@ async function cellHistoryView(cell) {
 }
 
 /**
- * 自定义表格样式事件
+ * 自定義表格樣式事件
  * @param {*} cell
  */
 async function customSheetStyle(cell) {
@@ -347,7 +347,7 @@ function cellClickEvent(cell) {
         event.stopPropagation();
         event.preventDefault();
 
-        // 重新获取hash
+        // 重新獲取hash
         BASE.getLastestSheets()
 
         if (cell.parent.currentPopupMenu) {
@@ -361,40 +361,40 @@ function cellClickEvent(cell) {
         const sheetType = cell.parent.type;
 
         if (rowIndex === 0 && colIndex === 0) {
-            menu.add('<i class="fa-solid fa-bars-staggered"></i> 批量行编辑', () => batchEditMode(cell));
+            menu.add('<i class="fa-solid fa-bars-staggered"></i> 批量行編輯', () => batchEditMode(cell));
             menu.add('<i class="fa fa-arrow-right"></i> 向右插入列', () => handleAction(cell, Cell.CellAction.insertRightColumn));
             menu.add('<i class="fa fa-arrow-down"></i> 向下插入行', () => handleAction(cell, Cell.CellAction.insertDownRow));
-            menu.add('<i class="fa-solid fa-wand-magic-sparkles"></i> 自定义表格样式', async () => customSheetStyle(cell));
+            menu.add('<i class="fa-solid fa-wand-magic-sparkles"></i> 自定義表格樣式', async () => customSheetStyle(cell));
         } else if (colIndex === 0) {
-            menu.add('<i class="fa-solid fa-bars-staggered"></i> 批量行编辑', () => batchEditMode(cell));
+            menu.add('<i class="fa-solid fa-bars-staggered"></i> 批量行編輯', () => batchEditMode(cell));
             menu.add('<i class="fa fa-arrow-up"></i> 向上插入行', () => handleAction(cell, Cell.CellAction.insertUpRow));
             menu.add('<i class="fa fa-arrow-down"></i> 向下插入行', () => handleAction(cell, Cell.CellAction.insertDownRow));
-            menu.add('<i class="fa fa-trash-alt"></i> 删除行', () => handleAction(cell, Cell.CellAction.deleteSelfRow), menu.ItemType.warning)
+            menu.add('<i class="fa fa-trash-alt"></i> 刪除行', () => handleAction(cell, Cell.CellAction.deleteSelfRow), menu.ItemType.warning)
         } else if (rowIndex === 0) {
-            menu.add('<i class="fa fa-i-cursor"></i> 编辑该列', async () => await cellDataEdit(cell));
+            menu.add('<i class="fa fa-i-cursor"></i> 編輯該列', async () => await cellDataEdit(cell));
             menu.add('<i class="fa fa-arrow-left"></i> 向左插入列', () => handleAction(cell, Cell.CellAction.insertLeftColumn));
             menu.add('<i class="fa fa-arrow-right"></i> 向右插入列', () => handleAction(cell, Cell.CellAction.insertRightColumn));
-            menu.add('<i class="fa fa-trash-alt"></i> 删除列', () => confirmAction(() => { handleAction(cell, Cell.CellAction.deleteSelfColumn) }, '确认删除列？'), menu.ItemType.warning);
+            menu.add('<i class="fa fa-trash-alt"></i> 刪除列', () => confirmAction(() => { handleAction(cell, Cell.CellAction.deleteSelfColumn) }, '確認刪除列？'), menu.ItemType.warning);
         } else {
-            menu.add('<i class="fa fa-i-cursor"></i> 编辑该单元格', async () => await cellDataEdit(cell));
-            menu.add('<i class="fa-solid fa-clock-rotate-left"></i> 单元格历史记录', async () => await cellHistoryView(cell));
+            menu.add('<i class="fa fa-i-cursor"></i> 編輯該單元格', async () => await cellDataEdit(cell));
+            menu.add('<i class="fa-solid fa-clock-rotate-left"></i> 單元格歷史記錄', async () => await cellHistoryView(cell));
         }
 
-        // 设置弹出菜单后的一些非功能性派生操作，这里必须使用setTimeout，否则会导致菜单无法正常显示
+        // 設置彈出菜單後的一些非功能性派生操作，這裡必須使用setTimeout，否則會導致菜單無法正常顯示
         setTimeout(() => {
 
         }, 0)
 
         const element = event.target
 
-        // 备份当前cell的style，以便在菜单关闭时恢复
+        // 備份當前cell的style，以便在菜單關閉時恢復
         const style = element.style.cssText;
 
-        // 获取单元格位置
+        // 獲取單元格位置
         const rect = element.getBoundingClientRect();
         const tableRect = viewSheetsContainer.getBoundingClientRect();
 
-        // 计算菜单位置（相对于表格容器）
+        // 計算菜單位置（相對於表格容器）
         const menuLeft = rect.left - tableRect.left;
         const menuTop = rect.bottom - tableRect.top;
         const menuElement = menu.renderMenu();
@@ -410,11 +410,11 @@ function cellClickEvent(cell) {
             element.style.cssText = style;
         })
         menu.frameUpdate((menu) => {
-            // 重新定位菜单
+            // 重新定位菜單
             const rect = element.getBoundingClientRect();
             const tableRect = viewSheetsContainer.getBoundingClientRect();
 
-            // 计算菜单位置（相对于表格容器）
+            // 計算菜單位置（相對於表格容器）
             const menuLeft = rect.left - tableRect.left;
             const menuTop = rect.bottom - tableRect.top;
             menu.popupContainer.style.left = `${menuLeft}px`;
@@ -422,7 +422,7 @@ function cellClickEvent(cell) {
         })
     })
     cell.on('', () => {
-        console.log('cell发生了改变:', cell)
+        console.log('cell發生了改變:', cell)
     })
 }
 
@@ -459,7 +459,7 @@ export async function renderEditableSheetsDOM(_sheets, _viewSheetsContainer, _ce
         } else {
             sheetElement = await instance.renderSheet(_cellClickEvent)
         }
-        // 已集成到 Sheet.renderSheet 内部，这里无需再次调用
+        // 已集成到 Sheet.renderSheet 內部，這裡無需再次調用
         console.log("渲染表格：", sheetElement)
         $(sheetContainer).append(sheetElement)
 
@@ -470,18 +470,18 @@ export async function renderEditableSheetsDOM(_sheets, _viewSheetsContainer, _ce
 }
 
 /**
- * 恢复表格
+ * 恢復表格
  * @param {number} mesId 需要清空表格的消息id
  * @param {Element} tableContainer 表格容器DOM
  */
 async function undoTable(mesId, tableContainer) {
     if (mesId === -1) return
-    //const button = { text: '撤销10轮', result: 3 }
-    const popup = new EDITOR.Popup("撤销指定轮次内的所有手动修改及重整理数据，恢复表格", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "撤销本轮", cancelButton: "取消" });
+    //const button = { text: '撤銷10輪', result: 3 }
+    const popup = new EDITOR.Popup("撤銷指定輪次內的所有手動修改及重整理數據，恢復表格", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "撤銷本輪", cancelButton: "取消" });
     const result = await popup.show()
     if (result) {
         await undoSheets(0)
-        EDITOR.success('恢复成功')
+        EDITOR.success('恢復成功')
     }
 }
 
@@ -515,7 +515,7 @@ async function renderSheetsDOM(mesId = -1) {
     $(viewSheetsContainer).empty()
     viewSheetsContainer.style.paddingBottom = '150px'
     renderEditableSheetsDOM(sheets, viewSheetsContainer, DERIVED.any.isRenderLastest ? undefined : () => { })
-    $("#table_indicator").text(DERIVED.any.isRenderLastest ? "现在是可修改的活动表格" : `现在是第${deep}轮对话中的旧表格，不可被更改`)
+    $("#table_indicator").text(DERIVED.any.isRenderLastest ? "現在是可修改的活動表格" : `現在是第${deep}輪對話中的舊錶格，不可被更改`)
     task.log()
 }
 
@@ -523,62 +523,62 @@ let initializedTableView = null
 async function initTableView(mesId) {
     initializedTableView = $(await SYSTEM.getTemplate('manager')).get(0);
     viewSheetsContainer = initializedTableView.querySelector('#tableContainer');
-    // setTableEditTips($(initializedTableView).find('#tableEditTips'));    // 确保在 table_manager_container 存在的情况下查找 tableEditTips
+    // setTableEditTips($(initializedTableView).find('#tableEditTips'));    // 確保在 table_manager_container 存在的情況下查找 tableEditTips
 
-    // 设置编辑提示
-    // 点击打开查看表格数据统计
+    // 設置編輯提示
+    // 點擊打開查看錶格數據統計
     $(document).on('click', '#table_data_statistics_button', function () {
-        EDITOR.tryBlock(openTableStatisticsPopup, "打开表格统计失败")
+        EDITOR.tryBlock(openTableStatisticsPopup, "打開表格統計失敗")
     })
-    // 点击打开查看表格历史按钮
+    // 點擊打開查看錶格歷史按鈕
     $(document).on('click', '#dataTable_history_button', function () {
-        EDITOR.tryBlock(openTableHistoryPopup, "打开表格历史失败")
+        EDITOR.tryBlock(openTableHistoryPopup, "打開表格歷史失敗")
     })
-    // 点击清空表格按钮
+    // 點擊清空表格按鈕
     $(document).on('click', '#clear_table_button', function () {
-        EDITOR.tryBlock(clearTable, "清空表格失败", userTableEditInfo.chatIndex, viewSheetsContainer);
+        EDITOR.tryBlock(clearTable, "清空表格失敗", userTableEditInfo.chatIndex, viewSheetsContainer);
     })
     $(document).on('click', '#table_rebuild_button', function () {
-        EDITOR.tryBlock(rebuildSheets, "重建表格失败");
+        EDITOR.tryBlock(rebuildSheets, "重建表格失敗");
     })
-    // 点击编辑表格按钮
+    // 點擊編輯表格按鈕
     $(document).on('click', '#table_edit_mode_button', function () {
         // openTableEditorPopup();
     })
-    // 点击恢复表格按钮
+    // 點擊恢復表格按鈕
     $(document).on('click', '#table_undo', function () {
-        EDITOR.tryBlock(undoTable, "恢复表格失败");
+        EDITOR.tryBlock(undoTable, "恢復表格失敗");
     })
-    // 点击复制表格按钮
+    // 點擊複製表格按鈕
     $(document).on('click', '#copy_table_button', function () {
-        EDITOR.tryBlock(copyTable, "复制表格失败");
+        EDITOR.tryBlock(copyTable, "複製表格失敗");
     })
-    // 点击导入表格按钮
+    // 點擊導入表格按鈕
     $(document).on('click', '#import_table_button', function () {
-        EDITOR.tryBlock(importTable, "导入表格失败", userTableEditInfo.chatIndex, viewSheetsContainer);
+        EDITOR.tryBlock(importTable, "導入表格失敗", userTableEditInfo.chatIndex, viewSheetsContainer);
     })
-    // 点击导出表格按钮
+    // 點擊導出表格按鈕
     $(document).on('click', '#export_table_button', function () {
-        EDITOR.tryBlock(exportTable, "导出表格失败");
+        EDITOR.tryBlock(exportTable, "導出表格失敗");
     })
-    // 点击前表按钮
+    // 點擊前表按鈕
     $(document).on('click', '#table_prev_button', function () {
         const deep = DERIVED.any.renderDeep;
         const { deep: prevDeep } = BASE.getLastSheetsPiece(deep - 1, 20, false);
         if (prevDeep === -1) {
-            EDITOR.error("没有更多的表格数据了")
+            EDITOR.error("沒有更多的表格數據了")
             return
         }
         renderSheetsDOM(prevDeep);
     })
 
-    // 点击后表按钮
+    // 點擊後表按鈕
     $(document).on('click', '#table_next_button', function () {
         const deep = DERIVED.any.renderDeep;
-        console.log("当前深度：", deep)
+        console.log("當前深度：", deep)
         const { deep: nextDeep } = BASE.getLastSheetsPiece(deep + 1, 20, false, "down");
         if (nextDeep === -1) {
-            EDITOR.error("没有更多的表格数据了")
+            EDITOR.error("沒有更多的表格數據了")
             return
         }
         renderSheetsDOM(nextDeep);
@@ -591,14 +591,14 @@ export async function refreshContextView(mesId = -1) {
     if (BASE.contextViewRefreshing) return
     BASE.contextViewRefreshing = true
     await renderSheetsDOM(mesId);
-    console.log("刷新表格视图")
+    console.log("刷新表格視圖")
     BASE.contextViewRefreshing = false
 }
 
 export async function getChatSheetsView(mesId = -1) {
-    // 如果已经初始化过，直接返回缓存的容器，避免重复创建
+    // 如果已經初始化過，直接返回緩存的容器，避免重複創建
     if (initializedTableView) {
-        // 更新表格内容，但不重新创建整个容器
+        // 更新表格內容，但不重新創建整個容器
         await renderSheetsDOM();
         return initializedTableView;
     }

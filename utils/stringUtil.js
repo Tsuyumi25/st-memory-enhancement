@@ -1,21 +1,21 @@
 import { USER } from "../core/manager.js";
 
 /**
- * 替换字符串中的user标签
+ * 替換字符串中的user標籤
  */
 export function replaceUserTag(str) {
-    if (str == null) return ''; // 处理 null 或 undefined
+    if (str == null) return ''; // 處理 null 或 undefined
     if (typeof str !== 'string') {
-        console.warn('非字符串输入:', str);
-        str = String(str); // 强制转换为字符串
+        console.warn('非字符串輸入:', str);
+        str = String(str); // 強制轉換為字符串
     }
     return str.replace(/<user>/g, USER.getContext().name1);
 }
 
 /**
- * 将单元格中的逗号替换为/符号
+ * 將單元格中的逗號替換為/符號
  * @param {string | number} cell
- * @returns 处理后的单元格值
+ * @returns 處理後的單元格值
  */
 export function handleCellValue(cell) {
     if (typeof cell === 'string') {
@@ -27,9 +27,9 @@ export function handleCellValue(cell) {
 }
 
 /**
- * 截断最后的括号后的内容
+ * 截斷最後的括號後的內容
  * @param {string} str
- * @returns {string} 处理后的字符串
+ * @returns {string} 處理後的字符串
  */
 export function truncateAfterLastParenthesis(str) {
     const lastIndex = str.lastIndexOf(')');
@@ -40,7 +40,7 @@ export function truncateAfterLastParenthesis(str) {
 }
 
 /**
- * 解析字符串字典为对象
+ * 解析字符串字典為對象
  * @param {*} str
  * @returns object
  */
@@ -52,20 +52,20 @@ export function parseLooseDict(str) {
     const len = content.length;
 
     while (i < len) {
-        // 读取 key
+        // 讀取 key
         let key = '';
         while (i < len && content[i] !== ':') {
             key += content[i++];
         }
-        key = key.trim().replace(/^["']|["']$/g, ''); // 去除引号
-        i++; // 跳过冒号
+        key = key.trim().replace(/^["']|["']$/g, ''); // 去除引號
+        i++; // 跳過冒號
 
-        // 读取 value
+        // 讀取 value
         let value = '';
         let quoteChar = null;
         let inString = false;
 
-        // 判断起始引号（可以没有）
+        // 判斷起始引號（可以沒有）
         if (content[i] === '"' || content[i] === "'") {
             quoteChar = content[i];
             inString = true;
@@ -76,10 +76,10 @@ export function parseLooseDict(str) {
             const char = content[i];
 
             if (inString) {
-                // 如果遇到嵌套引号，替换为另一种
+                // 如果遇到嵌套引號，替換為另一種
                 if (char === quoteChar) {
                     if (content[i + 1] === ','||content[i + 1] == null) {
-                        i++; // 跳过结尾引号
+                        i++; // 跳過結尾引號
                         break;
                     } else {
                         value += char === '"' ? "'" : '"'
@@ -90,7 +90,7 @@ export function parseLooseDict(str) {
 
                 value += char;
             } else {
-                // 无引号字符串，直到逗号结束
+                // 無引號字符串，直到逗號結束
                 if (char === ',') break;
                 value += char;
             }
@@ -98,26 +98,26 @@ export function parseLooseDict(str) {
             i++;
         }
 
-        result[key] = value.trim().replace(/,/g, '/'); // 替换逗号
+        result[key] = value.trim().replace(/,/g, '/'); // 替換逗號
 
-        // 跳过分隔符和空格
+        // 跳過分隔符和空格
         while (i < len && (content[i] === ',' || content[i] === ' ')) {
             i++;
         }
     }
-    console.log('解析后的对象:', result);
+    console.log('解析後的對象:', result);
 
     return result;
 }
 
 /**
- * 手动解析纯 JSON 字符串，处理嵌套引号
+ * 手動解析純 JSON 字符串，處理嵌套引號
  * @param {string} jsonStr - JSON 字符串
- * @returns {any} 解析后的对象
+ * @returns {any} 解析後的對象
  */
 export function parseManualJson(jsonStr) {
     if (!jsonStr || typeof jsonStr !== 'string') {
-        throw new Error('输入必须是有效的字符串');
+        throw new Error('輸入必須是有效的字符串');
     }
 
     const str = jsonStr.trim();
@@ -147,11 +147,11 @@ export function parseManualJson(jsonStr) {
 
     function parseObject() {
         const obj = {};
-        index++; // 跳过 '{'
+        index++; // 跳過 '{'
         skipWhitespace();
 
         if (str[index] === '}') {
-            index++; // 跳过 '}'
+            index++; // 跳過 '}'
             return obj;
         }
 
@@ -163,7 +163,7 @@ export function parseManualJson(jsonStr) {
             if (str[index] !== ':') {
                 throw new Error(`期望 ':' 在位置 ${index}`);
             }
-            index++; // 跳过 ':'
+            index++; // 跳過 ':'
             skipWhitespace();
 
             // 解析 value
@@ -173,10 +173,10 @@ export function parseManualJson(jsonStr) {
             skipWhitespace();
 
             if (str[index] === '}') {
-                index++; // 跳过 '}'
+                index++; // 跳過 '}'
                 break;
             } else if (str[index] === ',') {
-                index++; // 跳过 ','
+                index++; // 跳過 ','
                 skipWhitespace();
             } else {
                 throw new Error(`期望 ',' 或 '}' 在位置 ${index}`);
@@ -188,11 +188,11 @@ export function parseManualJson(jsonStr) {
 
     function parseArray() {
         const arr = [];
-        index++; // 跳过 '['
+        index++; // 跳過 '['
         skipWhitespace();
 
         if (str[index] === ']') {
-            index++; // 跳过 ']'
+            index++; // 跳過 ']'
             return arr;
         }
 
@@ -203,10 +203,10 @@ export function parseManualJson(jsonStr) {
             skipWhitespace();
 
             if (str[index] === ']') {
-                index++; // 跳过 ']'
+                index++; // 跳過 ']'
                 break;
             } else if (str[index] === ',') {
-                index++; // 跳过 ','
+                index++; // 跳過 ','
                 skipWhitespace();
             } else {
                 throw new Error(`期望 ',' 或 ']' 在位置 ${index}`);
@@ -219,32 +219,32 @@ export function parseManualJson(jsonStr) {
     function parseString() {
         const quoteChar = str[index]; // '"' 或 "'"
         if (quoteChar !== '"' && quoteChar !== "'") {
-            throw new Error(`期望引号在位置 ${index}`);
+            throw new Error(`期望引號在位置 ${index}`);
         }
 
-        index++; // 跳过起始引号
+        index++; // 跳過起始引號
         let result = '';
 
         while (index < str.length) {
             const char = str[index];
 
             if (char === quoteChar) {
-                // 检查是否是转义的引号
+                // 檢查是否是轉義的引號
                 if (index + 1 < str.length && str[index + 1] === quoteChar) {
-                    // 嵌套引号处理：连续两个相同引号当作一个引号
+                    // 嵌套引號處理：連續兩個相同引號當作一個引號
                     result += char;
-                    index += 2; // 跳过两个引号
+                    index += 2; // 跳過兩個引號
                     continue;
                 } else {
-                    // 结束引号
-                    index++; // 跳过结束引号
+                    // 結束引號
+                    index++; // 跳過結束引號
                     break;
                 }
             } else if (char === '\\') {
-                // 处理转义字符
+                // 處理轉義字符
                 index++;
                 if (index >= str.length) {
-                    throw new Error('意外的字符串结束');
+                    throw new Error('意外的字符串結束');
                 }
                 
                 const nextChar = str[index];
@@ -271,9 +271,9 @@ export function parseManualJson(jsonStr) {
                         result += '\t';
                         break;
                     case 'u':
-                        // Unicode 转义
+                        // Unicode 轉義
                         if (index + 4 >= str.length) {
-                            throw new Error('不完整的 Unicode 转义');
+                            throw new Error('不完整的 Unicode 轉義');
                         }
                         const unicode = str.substr(index + 1, 4);
                         result += String.fromCharCode(parseInt(unicode, 16));
@@ -289,7 +289,7 @@ export function parseManualJson(jsonStr) {
             }
         }
 
-        // 替换逗号为斜杠（类似原函数的处理）
+        // 替換逗號為斜槓（類似原函數的處理）
         return result.replace(/,/g, '/');
     }
 
@@ -332,7 +332,7 @@ export function parseManualJson(jsonStr) {
             index += 5;
             return false;
         } else {
-            throw new Error(`无效的布尔值在位置 ${index}`);
+            throw new Error(`無效的布爾值在位置 ${index}`);
         }
     }
 
@@ -341,7 +341,7 @@ export function parseManualJson(jsonStr) {
             index += 4;
             return null;
         } else {
-            throw new Error(`无效的 null 值在位置 ${index}`);
+            throw new Error(`無效的 null 值在位置 ${index}`);
         }
     }
 
@@ -356,38 +356,38 @@ export function parseManualJson(jsonStr) {
         skipWhitespace();
         
         if (index < str.length) {
-            throw new Error(`解析完成后还有多余字符在位置 ${index}`);
+            throw new Error(`解析完成後還有多餘字符在位置 ${index}`);
         }
         
-        console.log('手动解析 JSON 成功:', result);
+        console.log('手動解析 JSON 成功:', result);
         return result;
     } catch (error) {
-        console.error('JSON 解析错误:', error.message);
+        console.error('JSON 解析錯誤:', error.message);
         throw error;
     }
 }
 
 /**
- * 安全的 JSON 解析函数，从文本中提取所有 JSON 数组
- * @param {string} jsonStr - 包含 JSON 数组的字符串
- * @returns {Array} 解析后的 JSON 数组列表
+ * 安全的 JSON 解析函數，從文本中提取所有 JSON 數組
+ * @param {string} jsonStr - 包含 JSON 數組的字符串
+ * @returns {Array} 解析後的 JSON 數組列表
  */
 export function safeParse(jsonStr) {
     if (!jsonStr || typeof jsonStr !== 'string') {
-        throw new Error('输入必须是有效的字符串');
+        throw new Error('輸入必須是有效的字符串');
     }
 
     const results = [];
     let startIndex = 0;
 
-    // 查找所有的 JSON 数组
+    // 查找所有的 JSON 數組
     while (startIndex < jsonStr.length) {
         const bracketStart = jsonStr.indexOf('[', startIndex);
         if (bracketStart === -1) {
-            break; // 没有更多的 [ 了
+            break; // 沒有更多的 [ 了
         }
 
-        // 找到对应的 ] 
+        // 找到對應的 ] 
         let bracketEnd = -1;
         let bracketCount = 0;
         let inString = false;
@@ -425,39 +425,39 @@ export function safeParse(jsonStr) {
         }
 
         if (bracketEnd !== -1) {
-            // 提取JSON数组字符串
+            // 提取JSON數組字符串
             const jsonArrayStr = jsonStr.substring(bracketStart, bracketEnd + 1);
-            console.log('发现JSON数组:', jsonArrayStr);
+            console.log('發現JSON數組:', jsonArrayStr);
 
             try {
-                // 优先使用原生 JSON.parse
+                // 優先使用原生 JSON.parse
                 const parsed = JSON.parse(jsonArrayStr);
                 results.push(parsed);
-                console.log('成功解析JSON数组:', parsed);
+                console.log('成功解析JSON數組:', parsed);
             } catch (error) {
-                console.warn('原生 JSON.parse 失败，尝试手动解析:', error.message);
+                console.warn('原生 JSON.parse 失敗，嘗試手動解析:', error.message);
                 try {
                     const parsed = parseManualJson(jsonArrayStr);
                     results.push(parsed);
-                    console.log('手动解析成功:', parsed);
+                    console.log('手動解析成功:', parsed);
                 } catch (manualError) {
-                    console.error('手动解析也失败:', manualError.message);
-                    // 继续查找下一个数组，不抛出错误
+                    console.error('手動解析也失敗:', manualError.message);
+                    // 繼續查找下一個數組，不拋出錯誤
                 }
             }
 
             startIndex = bracketEnd + 1;
         } else {
-            // 没有找到匹配的 ]，跳过这个 [
+            // 沒有找到匹配的 ]，跳過這個 [
             startIndex = bracketStart + 1;
         }
     }
 
     if (results.length === 0) {
-        console.warn('未找到有效的JSON数组');
+        console.warn('未找到有效的JSON數組');
         return [];
     }
 
-    console.log(`总共解析出 ${results.length} 个JSON数组:`, results);
+    console.log(`總共解析出 ${results.length} 個JSON數組:`, results);
     return results;
 }

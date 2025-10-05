@@ -5,11 +5,11 @@ import { initializeText, parseSheetRender, loadValueSheetBySheetHashSheet } from
 let elements = null;
 let templateInstance = null;
 
-// 默认样式配置
+// 默認樣式配置
 const DEFAULT_STYLE = { mode: 'regex', basedOn: 'html', regex: '.*', replace: '' };
 
 /**
- * DOM 元素工具函数
+ * DOM 元素工具函數
  */
 const dom = {
     setValue: (element, value) => element.get(0).value = value,
@@ -31,11 +31,11 @@ const dom = {
 };
 
 /**
- * 统一的编辑器刷新方法
+ * 統一的編輯器刷新方法
  */
 function refreshEditor() {
     // console.log("refreshEditor-elements.rendererDisplay 是否存在:", !!elements.rendererDisplay);
-    // console.log("jQuery 对象长度:", elements.rendererDisplay?.length || 0);
+    // console.log("jQuery 對象長度:", elements.rendererDisplay?.length || 0);
     renderHTML();
     updateGuideContent(elements, dom.getValue(elements.matchMethod) === 'regex');
     dom.toggleVisibility(elements.table_renderer_display_container, dom.isChecked(elements.tablePreviewButton));
@@ -44,9 +44,9 @@ function refreshEditor() {
 
 // function renderHTML() {
 //     const currentConfig = collectConfigThenUpdateTemplate();
-//     console.log("测试", currentConfig, templateInstance)
+//     console.log("測試", currentConfig, templateInstance)
 //     if (currentConfig.useCustomStyle === true) {
-//         templateInstance.tableSheet = loadValueSheetBySheetHashSheet(templateInstance);  //修改后的渲染逻辑为渲染tableSheet
+//         templateInstance.tableSheet = loadValueSheetBySheetHashSheet(templateInstance);  //修改後的渲染邏輯為渲染tableSheet
 //         elements.rendererDisplay.html(parseSheetRender(templateInstance, currentConfig));
 //     } else {
 //         elements.rendererDisplay.html(templateInstance.element);
@@ -55,7 +55,7 @@ function refreshEditor() {
 // }
 
 /**
- * 渲染HTML,修复在HTML包含<script>标签时jQuery内部处理异常
+ * 渲染HTML,修復在HTML包含<script>標籤時jQuery內部處理異常
  */
 function renderHTML() {
     const currentConfig = collectConfigThenUpdateTemplate();
@@ -64,7 +64,7 @@ function renderHTML() {
     let renderedHTML = currentConfig.useCustomStyle
         ? parseSheetRender(templateInstance, currentConfig)
         : templateInstance.element;
-    // 当返回为替换后的string时，移除所有<script>标签；否则返回的将是数组无需处理
+    // 當返回為替換後的string時，移除所有<script>標籤；否則返回的將是數組無需處理
     renderedHTML = typeof renderedHTML === 'string' ? renderedHTML.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ''): renderedHTML;
 
     // 改用原生方法插入
@@ -72,8 +72,8 @@ function renderHTML() {
     elements.rendererDisplay.css('white-space', 'pre-wrap');
 }
 /**
- * 获取UI元素绑定对象
- * @param {Object} $dlg jQuery对象
+ * 獲取UI元素綁定對象
+ * @param {Object} $dlg jQuery對象
  */
 async function getUIElements($dlg) {
     return {
@@ -107,18 +107,18 @@ async function getUIElements($dlg) {
 }
 
 /**
- * 更新指南内容
+ * 更新指南內容
  */
 function updateGuideContent(elements, isRegex) {
     dom.toggleVisibility(elements.match_method_regex_container, isRegex);
     elements.push_to_chat_style_edit_guide_content.html(isRegex
-        ? `支持标准的正则表达式语法,使用<cycleDivide></cycleDivide>包裹局部代码可以实现局部循环，例如用于折叠道具、任务等。`
-        : `当样式内容为空时默认显示原始表格。支持HTML、CSS定义结构样式，并使用<code>\\$\\w\\s+</code>的方式定位单元格。<br>例如<code>$A0</code>代表第1列第1行(表头)，<code>$A1</code>代表第1列第2行(表内容第一行)。`
+        ? `支持標準的正則表達式語法,使用<cycleDivide></cycleDivide>包裹局部代碼可以實現局部循環，例如用於摺疊道具、任務等。`
+        : `當樣式內容為空時默認顯示原始表格。支持HTML、CSS定義結構樣式，並使用<code>\\$\\w\\s+</code>的方式定位單元格。<br>例如<code>$A0</code>代表第1列第1行(表頭)，<code>$A1</code>代表第1列第2行(表內容第一行)。`
     );
 }
 
 /**
- * 获取当前选中样式
+ * 獲取當前選中樣式
  */
 function getCurrentSelectedStyle() {
     if (!templateInstance.config.customStyles || Object.keys(templateInstance.config.customStyles).length === 0) {
@@ -130,7 +130,7 @@ function getCurrentSelectedStyle() {
 }
 
 /**
- * 获取当前UI表单数据
+ * 獲取當前UI表單數據
  */
 function getFormData() {
     return {
@@ -142,7 +142,7 @@ function getFormData() {
 }
 
 /**
- * 设置表单数据
+ * 設置表單數據
  */
 function setFormData(style = {}) {
     const data = { ...DEFAULT_STYLE, ...style };
@@ -153,27 +153,27 @@ function setFormData(style = {}) {
 }
 
 /**
- * 初始化表格样式预览
+ * 初始化表格樣式預覽
  */
 function setupSheetPreview() {
     if (!templateInstance) {
-        console.warn("setupSheetPreview: 未能获取到有效的 table 对象。");
+        console.warn("setupSheetPreview: 未能獲取到有效的 table 對象。");
         return;
     }
 
-    // 初始化样式预览表格
+    // 初始化樣式預覽表格
     templateInstance.element = null
     templateInstance.element = `<div class="justifyLeft scrollable">${templateInstance.renderSheet((cell) => {
         cell.element.style.cursor = 'default';
     }).outerHTML}</div>`;
     // console.log("setupSheetPreview-elements.rendererDisplay 是否存在:", !!elements.rendererDisplay);
-    // console.log("jQuery 对象长度:", elements.rendererDisplay?.length || 0);
+    // console.log("jQuery 對象長度:", elements.rendererDisplay?.length || 0);
     renderHTML();
     dom.toggleVisibility(elements.table_renderer_display_container, false);
 }
 
 /**
- * 从UI收集配置
+ * 從UI收集配置
  */
 function collectConfigThenUpdateTemplate() {
     const selectedKey = dom.getValue(elements.presetStyle);
@@ -200,7 +200,7 @@ function collectConfigThenUpdateTemplate() {
 }
 
 /**
- * 渲染预览
+ * 渲染預覽
  */
 function renderPreview() {
     try {
@@ -221,7 +221,7 @@ function renderPreview() {
  * 初始化UI值
  */
 function initUIValues() {
-    // 初始化复选框
+    // 初始化複選框
     dom.setChecked(elements.tableToChatButton, templateInstance.config.toChat !== false);
     dom.setChecked(elements.tableStyleButton, templateInstance.config.useCustomStyle !== false);
     dom.setChecked(elements.triggerSendToChatButton, templateInstance.config.triggerSendToChat !== false);
@@ -235,19 +235,19 @@ function initUIValues() {
 }
 
 /**
- * 初始化预设样式下拉框
+ * 初始化預設樣式下拉框
  */
 function initPresetStyleDropdown() {
     const presetDropdown = elements.presetStyle;
     presetDropdown.empty();
 
     if (templateInstance.config.customStyles && Object.keys(templateInstance.config.customStyles).length > 0) {
-        // 添加所有自定义样式
+        // 添加所有自定義樣式
         Object.keys(templateInstance.config.customStyles).forEach(styleName => {
             dom.addOption(presetDropdown, styleName);
         });
 
-        // 设置选中项
+        // 設置選中項
         if (templateInstance.config.selectedCustomStyleKey && templateInstance.config.customStyles[templateInstance.config.selectedCustomStyleKey]) {
             dom.setValue(presetDropdown, templateInstance.config.selectedCustomStyleKey);
         } else {
@@ -256,22 +256,22 @@ function initPresetStyleDropdown() {
             templateInstance.config.selectedCustomStyleKey = firstStyleKey;
         }
     } else {
-        dom.addOption(presetDropdown, 'default', '默认');
+        dom.addOption(presetDropdown, 'default', '默認');
     }
 }
 
 /**
- * 绑定所有事件处理程序
+ * 綁定所有事件處理程序
  */
 function bindEvents() {
-    // 绑定基本输入元素事件
+    // 綁定基本輸入元素事件
     ['input', 'input', 'change', 'change', 'change', 'change'].forEach((eventType, i) => {
         [elements.regex, elements.replace, elements.tablePreviewButton,
         elements.matchMethod, elements.benchmark, elements.tableStyleButton][i]
             .get(0).addEventListener(eventType, refreshEditor);
     });
 
-    // 预设样式切换事件
+    // 預設樣式切換事件
     elements.presetStyle.get(0).addEventListener('change', function (event) {
         const selectedKey = event.target.value;
         const selectedStyle = templateInstance.config.customStyles[selectedKey];
@@ -286,12 +286,12 @@ function bindEvents() {
 }
 
 /**
- * 绑定样式管理按钮事件
+ * 綁定樣式管理按鈕事件
  */
 function bindStyleManagementEvents() {
-    // 添加样式
+    // 添加樣式
     elements.addStyleButton.get(0).addEventListener('click', async function () {
-        const styleName = await EDITOR.callGenericPopup("输入新样式名称：", EDITOR.POPUP_TYPE.INPUT);
+        const styleName = await EDITOR.callGenericPopup("輸入新樣式名稱：", EDITOR.POPUP_TYPE.INPUT);
         if (!styleName) return;
 
         templateInstance.config.customStyles = templateInstance.config.customStyles || {};
@@ -301,33 +301,33 @@ function bindStyleManagementEvents() {
         dom.triggerEvent(elements.presetStyle, 'change');
     });
 
-    // 编辑样式名称
+    // 編輯樣式名稱
     elements.editStyleButton.get(0).addEventListener('click', async function () {
         const selectedKey = dom.getValue(elements.presetStyle);
         if (selectedKey === 'default' || !templateInstance.config.customStyles[selectedKey]) return;
 
-        const newName = await EDITOR.callGenericPopup("修改样式名称：", EDITOR.POPUP_TYPE.INPUT, selectedKey);
+        const newName = await EDITOR.callGenericPopup("修改樣式名稱：", EDITOR.POPUP_TYPE.INPUT, selectedKey);
         if (!newName || newName === selectedKey) return;
 
-        // 重命名样式
+        // 重命名樣式
         templateInstance.config.customStyles[newName] = templateInstance.config.customStyles[selectedKey];
         delete templateInstance.config.customStyles[selectedKey];
 
-        // 更新下拉菜单
+        // 更新下拉菜單
         const option = elements.presetStyle.find(`option[value="${selectedKey}"]`).get(0);
         option.text = newName;
         option.value = newName;
         dom.setValue(elements.presetStyle, newName);
     });
 
-    // 删除样式
+    // 刪除樣式
     elements.deleteStyleButton.get(0).addEventListener('click', async function () {
         const selectedKey = dom.getValue(elements.presetStyle);
         if (selectedKey === 'default') {
-            return EDITOR.error('不能删除默认样式');
+            return EDITOR.error('不能刪除默認樣式');
         }
 
-        const confirmation = await EDITOR.callGenericPopup("确定要删除此样式吗？", EDITOR.POPUP_TYPE.CONFIRM);
+        const confirmation = await EDITOR.callGenericPopup("確定要刪除此樣式嗎？", EDITOR.POPUP_TYPE.CONFIRM);
         if (!confirmation) return;
 
         delete templateInstance.config.customStyles[selectedKey];
@@ -336,16 +336,16 @@ function bindStyleManagementEvents() {
         dom.triggerEvent(elements.presetStyle, 'change');
     });
 
-    // 导入样式
+    // 導入樣式
     elements.importStyleButton.get(0).addEventListener('click', async function () {
-        const importData = await EDITOR.callGenericPopup("粘贴样式配置JSON：", EDITOR.POPUP_TYPE.INPUT, '', { rows: 10 });
+        const importData = await EDITOR.callGenericPopup("粘貼樣式配置JSON：", EDITOR.POPUP_TYPE.INPUT, '', { rows: 10 });
         if (!importData) return;
 
         try {
             const styleData = JSON.parse(importData);
-            const styleName = styleData.name || "导入样式";
+            const styleName = styleData.name || "導入樣式";
 
-            // 移除不需要的属性
+            // 移除不需要的屬性
             delete styleData.name;
             delete styleData.uid;
 
@@ -356,35 +356,35 @@ function bindStyleManagementEvents() {
             dom.setValue(elements.presetStyle, styleName);
             dom.triggerEvent(elements.presetStyle, 'change');
 
-            EDITOR.success('导入样式成功');
+            EDITOR.success('導入樣式成功');
         } catch (e) {
-            EDITOR.error('导入样式失败，JSON格式错误', e.message, e);
+            EDITOR.error('導入樣式失敗，JSON格式錯誤', e.message, e);
         }
     });
 
-    // 导出样式
+    // 導出樣式
     elements.exportStyleButton.get(0).addEventListener('click', function () {
         const selectedKey = dom.getValue(elements.presetStyle);
         if (selectedKey === 'default' || !templateInstance.config.customStyles[selectedKey]) return;
 
         const exportData = { ...templateInstance.config.customStyles[selectedKey], name: selectedKey };
         navigator.clipboard.writeText(JSON.stringify(exportData, null, 2))
-            .then(() => EDITOR.success('样式已复制到剪贴板'));
+            .then(() => EDITOR.success('樣式已複製到剪貼板'));
     });
 }
 
 /**
- * 绑定预览和复制按钮事件
+ * 綁定預覽和複製按鈕事件
  */
 function bindPreviewAndCopyEvents() {
-    // 预览按钮
+    // 預覽按鈕
     elements.previewStyleButton.get(0).addEventListener('click', async () => {
         const currentConfig = collectConfigThenUpdateTemplate();
         const selectedStyle = currentConfig.customStyles[currentConfig.selectedCustomStyleKey];
         const initialText = initializeText(templateInstance, selectedStyle);
         const benchmarkValue = dom.getValue(elements.benchmark);
 
-        // 创建选择器选项
+        // 創建選擇器選項
         const benchmarkOptions = Array.from(elements.benchmark.get(0).options)
             .map(option => `<option value="${option.value}" ${option.value === benchmarkValue ? 'selected' : ''}>${option.text}</option>`)
             .join('');
@@ -392,7 +392,7 @@ function bindPreviewAndCopyEvents() {
         const previewHtml = `
             <div>
                 <div style="margin-bottom: 10px; display: flex; align-items: center;">
-                    <span style="margin-right: 10px;">基于:</span>
+                    <span style="margin-right: 10px;">基於:</span>
                     <select id="preview_benchmark_selector" style="min-width: 100px">${benchmarkOptions}</select>
                 </div>
                 <textarea id="table_to_chat_text_preview" rows="10" style="width: 100%">${initialText}</textarea>
@@ -414,14 +414,14 @@ function bindPreviewAndCopyEvents() {
         }, 0);
     });
 
-    // 复制按钮
+    // 複製按鈕
     elements.copyTextButton.get(0).addEventListener('click', () =>
         navigator.clipboard.writeText(elements.rendererDisplay.html())
-            .then(() => EDITOR.success('HTML内容已复制到剪贴板')));
+            .then(() => EDITOR.success('HTML內容已複製到剪貼板')));
 }
 
 /**
- * 初始化编辑器组件和值
+ * 初始化編輯器組件和值
  */
 async function initializeEditor() {
     initUIValues();
@@ -435,12 +435,12 @@ async function initializeEditor() {
 }
 
 /**
- * 打开表格样式渲染器弹窗
- * @param {Object} originInstance 原始表格对象
- * @returns {Promise<Object>} 处理结果
+ * 打開表格樣式渲染器彈窗
+ * @param {Object} originInstance 原始表格對象
+ * @returns {Promise<Object>} 處理結果
  */
 export async function openSheetStyleRendererPopup(originInstance) {
-    // 初始化弹窗
+    // 初始化彈窗
     const manager = await SYSTEM.getTemplate('customSheetStyle');
     const tableRendererPopup = new EDITOR.Popup(manager, EDITOR.POPUP_TYPE.CONFIRM, '', { large: true, wide: true, allowVerticalScrolling: true, okButton: "保存修改", cancelButton: "取消" });
     const $dlg = $(tableRendererPopup.dlg);
@@ -451,23 +451,23 @@ export async function openSheetStyleRendererPopup(originInstance) {
     await initializeEditor();
     bindEvents();
 
-    // 显示弹窗并处理结果
+    // 顯示彈窗並處理結果
     await tableRendererPopup.show();
 
     if (tableRendererPopup.result) {
         const finalConfig = collectConfigThenUpdateTemplate();
         const alternateLevel = Number(finalConfig.alternateLevel);
         const styleBasedOn = ["html", "csv", "json", "array"];
-        const numberBoollen = isNaN(alternateLevel) || alternateLevel < 0 || Number.isInteger(alternateLevel) === false;  //是否满足非负整数
-        const styleBoollen = styleBasedOn.includes(finalConfig.customStyles[finalConfig.selectedCustomStyleKey].basedOn);      //方式必须为html、csv、json、array
-        if (numberBoollen || (alternateLevel > 0 && !styleBoollen)) {     //输入的插入层级必须为非负整数，且不能为MarkDown格式否则改为0
+        const numberBoollen = isNaN(alternateLevel) || alternateLevel < 0 || Number.isInteger(alternateLevel) === false;  //是否滿足非負整數
+        const styleBoollen = styleBasedOn.includes(finalConfig.customStyles[finalConfig.selectedCustomStyleKey].basedOn);      //方式必須為html、csv、json、array
+        if (numberBoollen || (alternateLevel > 0 && !styleBoollen)) {     //輸入的插入層級必須為非負整數，且不能為MarkDown格式否則改為0
             finalConfig.alternateLevel = 0;
-            EDITOR.warning('穿插层级必须为非负整数，且不能为MarkDown格式，否则强制改为0');
+            EDITOR.warning('穿插層級必須為非負整數，且不能為MarkDown格式，否則強制改為0');
         }
         Object.assign(originInstance.config, finalConfig);
-        console.log('表格样式已更新', originInstance.config.alternateLevel);
+        console.log('表格樣式已更新', originInstance.config.alternateLevel);
         originInstance.save();
         BASE.updateSystemMessageTableStatus()
-        EDITOR.success('表格样式已更新');
+        EDITOR.success('表格樣式已更新');
     }
 }

@@ -1,9 +1,9 @@
 import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../core/manager.js';
 
 /**
- * @description 辅助函数，递归创建 Proxy
- * @param {Object} obj - 要代理的对象
- * @returns {Object} - 创建的 Proxy 对象
+ * @description 輔助函數，遞歸創建 Proxy
+ * @param {Object} obj - 要代理的對象
+ * @returns {Object} - 創建的 Proxy 對象
  */
 export const createProxy = (obj) => {
     return new Proxy(obj, {
@@ -11,7 +11,7 @@ export const createProxy = (obj) => {
             return target[prop];
         },
         set(target, prop, newValue) {
-            target[prop] = newValue; // 直接修改原始的 props 对象
+            target[prop] = newValue; // 直接修改原始的 props 對象
             return true;
         },
     });
@@ -20,15 +20,15 @@ export const createProxy = (obj) => {
 export const createProxyWithUserSetting = (target, allowEmpty = false) => {
     return new Proxy({}, {
         get: (_, property) => {
-            // console.log(`创建代理对象 ${target}`, property)
-            // 最优先从用户设置数据中获取
+            // console.log(`創建代理對象 ${target}`, property)
+            // 最優先從用戶設置數據中獲取
             if (USER.getSettings()[target] && property in USER.getSettings()[target]) {
-                // console.log(`变量 ${property} 已从用户设置中获取`)
+                // console.log(`變量 ${property} 已從用戶設置中獲取`)
                 return USER.getSettings()[target][property];
             }
-            // 尝试从老版本的数据位置 USER.getExtensionSettings().muyoo_dataTable 中获取
+            // 嘗試從老版本的數據位置 USER.getExtensionSettings().muyoo_dataTable 中獲取
             if (USER.getExtensionSettings()[target] && property in USER.getExtensionSettings()[target]) {
-                console.log(`变量 ${property} 未在用户配置中找到, 已从老版本数据中获取`)
+                console.log(`變量 ${property} 未在用戶配置中找到, 已從老版本數據中獲取`)
                 const value = USER.getExtensionSettings()[target][property];
                 if (!USER.getSettings()[target]) {
                     USER.getSettings()[target] = {}; // 初始化，如果不存在
@@ -36,21 +36,21 @@ export const createProxyWithUserSetting = (target, allowEmpty = false) => {
                 USER.getSettings()[target][property] = value;
                 return value;
             }
-            // 如果 USER.getExtensionSettings().muyoo_dataTable 中也不存在，则从 defaultSettings 中获取
+            // 如果 USER.getExtensionSettings().muyoo_dataTable 中也不存在，則從 defaultSettings 中獲取
             if (USER.tableBaseDefaultSettings && property in USER.tableBaseDefaultSettings) {
-                console.log(`变量 ${property} 未找到, 已从默认设置中获取`)
+                console.log(`變量 ${property} 未找到, 已從默認設置中獲取`)
                 return USER.tableBaseDefaultSettings[property];
             }
-            // 如果 defaultSettings 中也不存在，则检查是否允许为空
+            // 如果 defaultSettings 中也不存在，則檢查是否允許為空
             if (allowEmpty) {
                 return undefined;
             }
-            // 如果 defaultSettings 中也不存在，则报错
-            EDITOR.error(`变量 ${property} 未在默认设置中找到, 请检查代码`)
+            // 如果 defaultSettings 中也不存在，則報錯
+            EDITOR.error(`變量 ${property} 未在默認設置中找到, 請檢查代碼`)
             return undefined;
         },
         set: (_, property, value) => {
-            console.log(`设置变量 ${property} 为 ${value}`)
+            console.log(`設置變量 ${property} 為 ${value}`)
             if (!USER.getSettings()[target]) {
                 USER.getSettings()[target] = {}; // 初始化，如果不存在
             }

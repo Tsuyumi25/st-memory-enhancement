@@ -38,7 +38,7 @@ const histories = `
 .history-cell-list {
     overflow-y: auto;
     width: 100%;
-    /* 防止内容跳动 */
+    /* 防止內容跳動 */
     will-change: transform;
     transform: translateZ(0);
 }
@@ -69,20 +69,20 @@ const histories = `
 </style>
 
 <div class="cell-history">
-    <h3>表格单元格历史记录</h3>
+    <h3>表格單元格歷史記錄</h3>
 <!--    <div class="history-tabs">-->
-<!--        &lt;!&ndash; 动态生成tabs &ndash;&gt;-->
+<!--        &lt;!&ndash; 動態生成tabs &ndash;&gt;-->
 <!--    </div>-->
     <div class="cell-history-content">
         <div class="history-sheets-content">
-            <!-- 动态生成的单元格历史记录内容 -->
+            <!-- 動態生成的單元格歷史記錄內容 -->
         </div>
     </div>
 </div>
 `
 
 function scrollToBottom(container) {
-    // 在弹窗显示后滚动到底部
+    // 在彈窗顯示後滾動到底部
     const contentContainer = $(container).find('.cell-history-content');
     contentContainer.scrollTop(contentContainer[0].scrollHeight);
 }
@@ -113,16 +113,16 @@ async function reloadCellHistory(cell, historyCell, container) {
         }
     </style>
     <div class="cell-history">
-        <h3>确认回溯单元格历史记录</h3>
+        <h3>確認回溯單元格歷史記錄</h3>
         <div class="cell-history-confirm">
             <textarea class="cell-history-confirm-last" readonly>${currentValue}</textarea>
-            <span>修改为:</span>
+            <span>修改為:</span>
             <textarea class="cell-history-confirm-value" rows="8">${targetValue}</textarea>
         </div>
     </div>
-    `, EDITOR.POPUP_TYPE.CONFIRM, '', { wide: true, allowVerticalScrolling: false, okButton: "继续", cancelButton: "取消" });
+    `, EDITOR.POPUP_TYPE.CONFIRM, '', { wide: true, allowVerticalScrolling: false, okButton: "繼續", cancelButton: "取消" });
 
-    // 监听cell-history-confirm-value的输入事件
+    // 監聽cell-history-confirm-value的輸入事件
     const confirmValue = $(tracebackCellHistoryPopup.dlg).find('.cell-history-confirm-value');
     confirmValue.on('input', function () {
         resultValue = $(this).val();
@@ -132,7 +132,7 @@ async function reloadCellHistory(cell, historyCell, container) {
     if (tracebackCellHistoryPopup.result) {
         cell.newAction(Cell.CellAction.editCell, { value: resultValue }, true)
         const targetCell = cell.parent.cellHistory[cell.parent.cellHistory.length - 1]
-        updateCellHistoryData(container, targetCell);  // 更新历史记录
+        updateCellHistoryData(container, targetCell);  // 更新歷史記錄
         scrollToBottom(container);
         BASE.refreshContextView();
     }
@@ -143,7 +143,7 @@ function updateCellHistoryData(container, cell) {
     const sheetsData = BASE.sheetsData.context;
     if (!piece || !piece.hash_sheets) return;
 
-    // 获取内容容器
+    // 獲取內容容器
     const contentContainer = $(container).find('.cell-history-content');
 
     const cellHistory = cell.parent.cellHistory
@@ -155,26 +155,26 @@ function updateCellHistoryData(container, cell) {
         }
     });
 
-    // 清空现有内容
+    // 清空現有內容
     const sheetsContainer = $(contentContainer).find('.history-sheets-content');
     sheetsContainer.empty();
 
-    // 如果没有历史数据，显示提示
+    // 如果沒有歷史數據，顯示提示
     if (!selfHistory || selfHistory.length === 0) {
-        sheetsContainer.append('<div class="history-empty">此单元格没有历史数据</div>');
+        sheetsContainer.append('<div class="history-empty">此單元格沒有歷史數據</div>');
         return;
     }
 
-    // 创建单元格历史内容区域
+    // 創建單元格歷史內容區域
     const historyContainer = $('<div class="history-sheet-container active"></div>');
     const cellListContainer = $('<div class="history-cell-list"></div>');
 
-    // 遍历历史记录
+    // 遍歷歷史記錄
     selfHistory.forEach((historyCell, index) => {
-        // 只显示有值的历史记录
+        // 只顯示有值的歷史記錄
         if (!historyCell.data || !historyCell.data.value) return;
 
-        // 创建历史条目
+        // 創建歷史條目
         const historyItem = $('<div class="history-cell-item"></div>');
         const valueElement = $(`<div class="history-cell-value">${historyCell.data.value}</div>`);
         const actionElement = $(`<div class="history-cell-action"></div>`);
@@ -190,7 +190,7 @@ function updateCellHistoryData(container, cell) {
 
         cellListContainer.append(historyItem);
 
-        // 绑定点击事件
+        // 綁定點擊事件
         reloadElement.on('click', async () => {
             try {
                 await reloadCellHistory(cell, historyCell, container);
@@ -205,7 +205,7 @@ function updateCellHistoryData(container, cell) {
 }
 
 /**
- * 打开表格编辑历史记录弹窗
+ * 打開表格編輯歷史記錄彈窗
  * */
 export async function openCellHistoryPopup(cell){
     const cellHistoryPopup = new EDITOR.Popup(histories, EDITOR.POPUP_TYPE.TEXT, '', { large: true, wide: true, allowVerticalScrolling: false });
@@ -214,5 +214,5 @@ export async function openCellHistoryPopup(cell){
     updateCellHistoryData(historyContainer, cell);
 
     cellHistoryPopup.show();
-    scrollToBottom(historyContainer);   // 滚动到底部
+    scrollToBottom(historyContainer);   // 滾動到底部
 }

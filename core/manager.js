@@ -1,6 +1,6 @@
 import { TTable } from "./tTableManager.js";
 import applicationFunctionManager from "../services/appFuncManager.js";
-// 移除旧表格系统引用
+// 移除舊錶格系統引用
 import { consoleMessageToEditor } from "../scripts/settings/devConsole.js";
 import { calculateStringHash, generateRandomNumber, generateRandomString, lazy, readonly, } from "../utils/utility.js";
 import { defaultSettings } from "../data/pluginSetting.js";
@@ -22,9 +22,9 @@ let derivedData = {}
 export const APP = applicationFunctionManager
 
 /**
- * @description `USER` 用户数据管理器
- * @description 该管理器用于管理用户的设置、上下文、聊天记录等数据
- * @description 请注意，用户数据应该通过该管理器提供的方法进行访问，而不应该直接访问用户数据
+ * @description `USER` 用戶數據管理器
+ * @description 該管理器用於管理用戶的設置、上下文、聊天記錄等數據
+ * @description 請注意，用戶數據應該通過該管理器提供的方法進行訪問，而不應該直接訪問用戶數據
  */
 export const USER = {
     getSettings: () => APP.power_user,
@@ -48,7 +48,7 @@ export const USER = {
         while (chat[index].is_user === true) {
             if(direction === 'up')index--
             else index++
-            if (!chat[index]) return {piece: null, deep: -1}; // 如果没有找到非用户消息，则返回null
+            if (!chat[index]) return {piece: null, deep: -1}; // 如果沒有找到非用戶消息，則返回null
         }
         return {piece:chat[index], deep: index};
     },
@@ -69,15 +69,15 @@ export const USER = {
 
 
 /**
- * @description `BASE` 数据库基础数据管理器
- * @description 该管理器提供了对库的用户数据、模板数据的访问，但不提供对数据的修改
- * @description 请注意，对库的操作应通过 `BASE.object()` 创建 `Sheet` 实例进行，任何对库的编辑都不应该直接暴露到该管理器中
+ * @description `BASE` 數據庫基礎數據管理器
+ * @description 該管理器提供了對庫的用戶數據、模板數據的訪問，但不提供對數據的修改
+ * @description 請注意，對庫的操作應通過 `BASE.object()` 創建 `Sheet` 實例進行，任何對庫的編輯都不應該直接暴露到該管理器中
  */
 export const BASE = {
     /**
-     * @description `Sheet` 数据表单实例
-     * @description 该实例用于对数据库的数据进行访问、修改、查询等操作
-     * @description 请注意，对数据库的任何操作都应该通过该实例进行，而不应该直接访问数据库
+     * @description `Sheet` 數據表單實例
+     * @description 該實例用於對數據庫的數據進行訪問、修改、查詢等操作
+     * @description 請注意，對數據庫的任何操作都應該通過該實例進行，而不應該直接訪問數據庫
      */
     Sheet: TTable.Sheet,
     SheetTemplate: TTable.Template,
@@ -189,14 +189,14 @@ export const BASE = {
         if(type === 'data') return BASE.saveChatSheets()
         const oldSheets = BASE.getChatSheets().filter(sheet => !newSheets.some(newSheet => newSheet.uid === sheet.uid))
         oldSheets.forEach(sheet => sheet.enable = false)
-        console.log("应用表格数据", newSheets, oldSheets)
+        console.log("應用表格數據", newSheets, oldSheets)
         const mergedSheets = [...newSheets, ...oldSheets]
         BASE.reSaveAllChatSheets(mergedSheets)
     },
     saveChatSheets(saveToPiece = true) {
         if(saveToPiece){
             const {piece} = USER.getChatPiece()
-            if(!piece) return EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
+            if(!piece) return EDITOR.error("沒有記錄載體，表格是保存在聊天記錄中的，請聊至少一輪後再重試")
             BASE.getChatSheets(sheet => sheet.save(piece, true))
         }else BASE.getChatSheets(sheet => sheet.save(undefined, true))
         USER.saveChat()
@@ -204,7 +204,7 @@ export const BASE = {
     reSaveAllChatSheets(sheets) {
         BASE.sheetsData.context = []
         const {piece} = USER.getChatPiece()
-        if(!piece) return EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
+        if(!piece) return EDITOR.error("沒有記錄載體，表格是保存在聊天記錄中的，請聊至少一輪後再重試")
         sheets.forEach(sheet => {
             sheet.save(piece, true)
         })
@@ -216,8 +216,8 @@ export const BASE = {
         updateSelectBySheetStatus()
     },
     getLastSheetsPiece(deep = 0, cutoff = 1000, deepStartAtLastest = true, direction = 'up') {
-        console.log("向上查询表格数据，深度", deep, "截断", cutoff, "从最新开始", deepStartAtLastest)
-        // 如果没有找到新系统的表格数据，则尝试查找旧系统的表格数据（兼容模式）
+        console.log("向上查詢表格數據，深度", deep, "截斷", cutoff, "從最新開始", deepStartAtLastest)
+        // 如果沒有找到新系統的表格數據，則嘗試查找舊系統的表格數據（兼容模式）
         const chat = APP.getContext().chat
         if (!chat || chat.length === 0 || chat.length <= deep) {
             return { deep: -1, piece: BASE.initHashSheet() }
@@ -226,16 +226,16 @@ export const BASE = {
         for (let i = startIndex;
             direction === 'up' ? (i >= 0 && i >= startIndex - cutoff) : (i < chat.length && i < startIndex + cutoff);
             direction === 'up' ? i-- : i++) {
-            if (chat[i].is_user === true) continue; // 跳过用户消息
+            if (chat[i].is_user === true) continue; // 跳過用戶消息
             if (chat[i].hash_sheets) {
-                console.log("向上查询表格数据，找到表格数据", chat[i])
+                console.log("向上查詢表格數據，找到表格數據", chat[i])
                 return { deep: i, piece: chat[i] }
             }
-            // 如果没有找到新系统的表格数据，则尝试查找旧系统的表格数据（兼容模式）
-            // 请注意不再使用旧的Table类
+            // 如果沒有找到新系統的表格數據，則嘗試查找舊系統的表格數據（兼容模式）
+            // 請注意不再使用舊的Table類
             if (chat[i].dataTable) {
-                // 为了兼容旧系统，将旧数据转换为新的Sheet格式
-                console.log("找到旧表格数据", chat[i])
+                // 為了兼容舊系統，將舊數據轉換為新的Sheet格式
+                console.log("找到舊錶格數據", chat[i])
                 convertOldTablesToNewSheets(chat[i].dataTable, chat[i])
                 return { deep: i, piece: chat[i] }
             }
@@ -244,7 +244,7 @@ export const BASE = {
     },
     getReferencePiece(){
         const swipeInfo = USER.isSwipe()
-        console.log("获取参考片段", swipeInfo)
+        console.log("獲取參考片段", swipeInfo)
         const {piece} = swipeInfo.isSwipe?swipeInfo.deep===-1?{piece:BASE.initHashSheet()}: BASE.getLastSheetsPiece(swipeInfo.deep-1,1000,false):BASE.getLastSheetsPiece()
         return piece
     },
@@ -265,11 +265,11 @@ export const BASE = {
     },
     initHashSheet() {
         if (BASE.sheetsData.context.length === 0) {
-            console.log("尝试从模板中构建表格数据")
+            console.log("嘗試從模板中構建表格數據")
             const {piece: currentPiece} = USER.getChatPiece()
             buildSheetsByTemplates(currentPiece)
             if (currentPiece?.hash_sheets) {
-                // console.log('使用模板创建了新的表格数据', currentPiece)
+                // console.log('使用模板創建了新的表格數據', currentPiece)
                 return currentPiece
             }
         }
@@ -283,9 +283,9 @@ export const BASE = {
 
 
 /**
- * @description `Editor` 编辑器控制器
- * @description 该控制器用于管理编辑器的状态、事件、设置等数据，包括鼠标位置、聚焦面板、悬停面板、活动面板等
- * @description 编辑器自身数据应相对于其他数据相互独立，对于修改编辑器自身数据不会影响派生数据和用户数据，反之亦然
+ * @description `Editor` 編輯器控制器
+ * @description 該控制器用於管理編輯器的狀態、事件、設置等數據，包括鼠標位置、聚焦面板、懸停面板、活動面板等
+ * @description 編輯器自身數據應相對於其他數據相互獨立，對於修改編輯器自身數據不會影響派生數據和用戶數據，反之亦然
  * */
 export const EDITOR = {
     Drag: Drag,
@@ -301,7 +301,7 @@ export const EDITOR = {
         try {
             return cb(...args);
         } catch (e) {
-            EDITOR.error(errorMsg ?? '执行代码块失败', e.message, e);
+            EDITOR.error(errorMsg ?? '執行代碼塊失敗', e.message, e);
             return null;
         }
     },
@@ -326,21 +326,21 @@ export const EDITOR = {
 
 
 /**
- * @description `DerivedData` 项目派生数据管理器
- * @description 该管理器用于管理运行时的派生数据，包括但不限于中间用户数据、系统数据、库数据等
- * @description 请注意，敏感数据不能使用该派生数据管理器进行存储或中转
+ * @description `DerivedData` 項目派生數據管理器
+ * @description 該管理器用於管理運行時的派生數據，包括但不限於中間用戶數據、系統數據、庫數據等
+ * @description 請注意，敏感數據不能使用該派生數據管理器進行存儲或中轉
  * */
 export const DERIVED = {
     get any() {
         return createProxy(derivedData);
     },
-    // 移除旧的Table类引用，使用新的Sheet和SheetTemplate类
+    // 移除舊的Table類引用，使用新的Sheet和SheetTemplate類
 };
 
 
 /**
- * @description `SYSTEM` 系统控制器
- * @description 该控制器用于管理系统级别的数据、事件、设置等数据，包括组件加载、文件读写、代码路径记录等
+ * @description `SYSTEM` 系統控制器
+ * @description 該控制器用於管理系統級別的數據、事件、設置等數據，包括組件加載、文件讀寫、代碼路徑記錄等
  */
 export const SYSTEM = {
     getTemplate: (name) => {

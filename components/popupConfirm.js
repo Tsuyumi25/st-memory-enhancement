@@ -64,7 +64,7 @@ export class PopupConfirm {
         }
     }
 
-    // 添加text属性的getter和setter
+    // 添加text屬性的getter和setter
     get text() {
         return this._text;
     }
@@ -110,7 +110,7 @@ export class PopupConfirm {
         // Create message container
         const messageEl = $('<div class="toast-message"></div>')[0];
         const messageIcon = $('<i class="fa-solid fa-code-branch""></i>')[0];
-        this.messageText = $('<span id="toast_message_text"></span>')[0]; // 保存为类属性
+        this.messageText = $('<span id="toast_message_text"></span>')[0]; // 保存為類屬性
         messageEl.style.display = 'flex';
         messageEl.style.flexDirection = 'row';
         messageEl.style.alignItems = 'center';
@@ -124,7 +124,7 @@ export class PopupConfirm {
         messageIcon.style.padding = '0'
         messageIcon.style.margin = '0'
 
-        this.messageText.textContent = this._text; // 使用存储的text值
+        this.messageText.textContent = this._text; // 使用存儲的text值
         messageEl.appendChild(messageIcon);
         messageEl.appendChild(this.messageText);
 
@@ -189,7 +189,7 @@ export class PopupConfirm {
         // Create "Always Confirm" button if text and id are provided
         if (alwaysConfirmText && this.id) {
             const alwaysConfirmBtn = document.createElement('button');
-            alwaysConfirmBtn.textContent = alwaysConfirmText; // e.g., "一直选是"
+            alwaysConfirmBtn.textContent = alwaysConfirmText; // e.g., "一直選是"
             alwaysConfirmBtn.style.width = '100%';
             alwaysConfirmBtn.style.padding = '3px 12px';
             alwaysConfirmBtn.style.background = 'none';
@@ -206,7 +206,7 @@ export class PopupConfirm {
         this.toastElement.appendChild(messageEl);
         this.toastElement.appendChild(buttons);
         // this.toastContainer.appendChild(this.toastElement);
-        // 插入到容器的顶部而不是底部
+        // 插入到容器的頂部而不是底部
         this.toastContainer.insertBefore(this.toastElement, this.toastContainer.firstChild);
 
         // Trigger animation
@@ -222,7 +222,7 @@ export class PopupConfirm {
         });
     }
 
-    // 关闭弹窗 - this.close() can be called if an external force closes the popup.
+    // 關閉彈窗 - this.close() can be called if an external force closes the popup.
     // _handleAction now manages the standard cleanup path.
     close() {
         this.cancelFrameUpdate();
@@ -251,19 +251,19 @@ export class PopupConfirm {
     }
 
     frameUpdate(callback) {
-        // 清理现有的动画循环
+        // 清理現有的動畫循環
         this.cancelFrameUpdate();
 
-        // 只在菜单显示时启动动画循环
+        // 只在菜單顯示時啟動動畫循環
         if (this.toastElement.style.display !== 'none') {
             const updateLoop = (timestamp) => {
-                // 如果菜单被隐藏，停止循环
+                // 如果菜單被隱藏，停止循環
                 if (this.toastElement.style.display === 'none') {
                     this.cancelFrameUpdate();
                     return;
                 }
 
-                callback(this, timestamp); // 添加 timestamp 参数以便更精确的动画控制
+                callback(this, timestamp); // 添加 timestamp 參數以便更精確的動畫控制
                 this._frameUpdateId = requestAnimationFrame(updateLoop);
             };
 
@@ -279,20 +279,20 @@ export class PopupConfirm {
     }
 }
 
-// 获取计算后的颜色值并确保完全不透明
+// 獲取計算後的顏色值並確保完全不透明
 // function getSolidColor (target) {
 //     const colorValue = getComputedStyle(document.documentElement)
 //         .getPropertyValue(target).trim();
 //
-//     // 创建临时元素来解析颜色
+//     // 創建臨時元素來解析顏色
 //     const tempEl = document.createElement('div');
 //     tempEl.style.color = colorValue;
 //     document.body.appendChild(tempEl);
 //
-//     // 获取计算后的 RGB 值
+//     // 獲取計算後的 RGB 值
 //     const rgb = getComputedStyle(tempEl).color;
 //     document.body.removeChild(tempEl);
 //
-//     // 确保返回的是 rgb() 格式（不带 alpha）
+//     // 確保返回的是 rgb() 格式（不帶 alpha）
 //     return rgb.startsWith('rgba') ? rgb.replace(/,[^)]+\)/, ')') : rgb;
 // }

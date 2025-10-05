@@ -16,7 +16,7 @@ import {SheetBase} from "./core/table/base.js";
 import { Cell } from "./core/table/cell.js";
 
 
-console.log("______________________记忆插件：开始加载______________________")
+console.log("______________________記憶插件：開始加載______________________")
 
 const VERSION = '2.2.0'
 
@@ -26,7 +26,7 @@ const editErrorInfo = {
 }
 
 /**
- * 修复值中不正确的转义单引号
+ * 修復值中不正確的轉義單引號
  * @param {*} value
  * @returns
  */
@@ -45,22 +45,22 @@ function fixUnescapedSingleQuotes(value) {
 }
 
 /**
- * 通过表格索引查找表格结构
+ * 通過表格索引查找表格結構
  * @param {number} index 表格索引
- * @returns 此索引的表格结构
+ * @returns 此索引的表格結構
  */
 export function findTableStructureByIndex(index) {
     return USER.tableBaseSetting.tableStructure[index];
 }
 
 /**
- * 检查数据是否为Sheet实例，不是则转换为新的Sheet实例
- * @param {Object[]} dataTable 所有表格对象数组
+ * 檢查數據是否為Sheet實例，不是則轉換為新的Sheet實例
+ * @param {Object[]} dataTable 所有表格對象數組
  */
 function checkPrototype(dataTable) {
-    // 旧的Table实例检查逻辑已被移除
-    // 现在使用新的Sheet类处理表格数据
-    // 这个函数保留是为了兼容旧代码调用，但内部逻辑已更新
+    // 舊的Table實例檢查邏輯已被移除
+    // 現在使用新的Sheet類處理表格數據
+    // 這個函數保留是為了兼容舊代碼調用，但內部邏輯已更新
     return dataTable;
 }
 
@@ -71,16 +71,16 @@ export function buildSheetsByTemplates(targetPiece) {
     templates.forEach(template => {
         if(template.enable === false) return
 
-        // 检查 template 结构
+        // 檢查 template 結構
         if (!template || !template.hashSheet || !Array.isArray(template.hashSheet) || template.hashSheet.length === 0 || !Array.isArray(template.hashSheet[0]) || !template.cellHistory || !Array.isArray(template.cellHistory)) {
-            console.error(`[Memory Enhancement] 在 buildSheetsByTemplates 中遇到无效的模板结构 (缺少 hashSheet 或 cellHistory)。跳过模板:`, template);
-            return; // 跳过处理此模板
+            console.error(`[Memory Enhancement] 在 buildSheetsByTemplates 中遇到無效的模板結構 (缺少 hashSheet 或 cellHistory)。跳過模板:`, template);
+            return; // 跳過處理此模板
         }
         try {
             const newSheet = BASE.createChatSheetByTemp(template);
             newSheet.save(targetPiece);
         } catch (error) {
-            EDITOR.error(`[Memory Enhancement] 从模板创建或保存 sheet 时出错:`, error.message, error);
+            EDITOR.error(`[Memory Enhancement] 從模板創建或保存 sheet 時出錯:`, error.message, error);
         }
     })
     BASE.updateSelectBySheetStatus()
@@ -88,8 +88,8 @@ export function buildSheetsByTemplates(targetPiece) {
 }
 
 /**
- * 转化旧表格为sheets
- * @param {DERIVED.Table[]} oldTableList 旧表格数据
+ * 轉化舊錶格為sheets
+ * @param {DERIVED.Table[]} oldTableList 舊錶格數據
  */
 export function convertOldTablesToNewSheets(oldTableList, targetPiece) {
     //USER.getChatPiece().hash_sheets = {};
@@ -100,16 +100,16 @@ export function convertOldTablesToNewSheets(oldTableList, targetPiece) {
         const rows = valueSheet.length
         const targetSheetUid = BASE.sheetsData.context.find(sheet => sheet.name === oldTable.tableName)?.uid
         if (targetSheetUid) {
-            // 如果表格已存在，则更新表格数据
+            // 如果表格已存在，則更新表格數據
             const targetSheet = BASE.getChatSheet(targetSheetUid)
-            console.log("表格已存在，更新表格数据", targetSheet)
+            console.log("表格已存在，更新表格數據", targetSheet)
             targetSheet.rebuildHashSheetByValueSheet(valueSheet)
             targetSheet.save(targetPiece)
             addOldTablePrompt(targetSheet)
             sheets.push(targetSheet)
             continue
         }
-        // 如果表格未存在，则创建新的表格
+        // 如果表格未存在，則創建新的表格
         const newSheet = BASE.createChatSheet(cols, rows);
         newSheet.name = oldTable.tableName
         newSheet.domain = SheetBase.SheetDomain.chat
@@ -134,17 +134,17 @@ export function convertOldTablesToNewSheets(oldTableList, targetPiece) {
         sheets.push(newSheet)
     }
     // USER.saveChat()
-    console.log("转换旧表格数据为新表格数据", sheets)
+    console.log("轉換舊錶格數據為新表格數據", sheets)
     return sheets
 }
 
 /**
- * 添加旧表格结构中的提示词到新的表格中
- * @param {*} sheet 表格对象
+ * 添加舊錶格結構中的提示詞到新的表格中
+ * @param {*} sheet 表格對象
  */
 function addOldTablePrompt(sheet) {
     const tableStructure = USER.tableBaseSetting.tableStructure.find(table => table.tableName === sheet.name)
-    console.log("添加旧表格提示词", tableStructure, USER.tableBaseSetting.tableStructure, sheet.name)
+    console.log("添加舊錶格提示詞", tableStructure, USER.tableBaseSetting.tableStructure, sheet.name)
     if (!tableStructure) return false
     const source = sheet.source
     source.required = tableStructure.Required
@@ -156,10 +156,10 @@ function addOldTablePrompt(sheet) {
 }
 
 /**
- * 寻找下一个含有表格数据的消息，如寻找不到，则返回null
- * @param startIndex 开始寻找的索引
- * @param isIncludeStartIndex 是否包含开始索引
- * @returns 寻找到的mes数据
+ * 尋找下一個含有表格數據的消息，如尋找不到，則返回null
+ * @param startIndex 開始尋找的索引
+ * @param isIncludeStartIndex 是否包含開始索引
+ * @returns 尋找到的mes數據
  */
 export function findNextChatWhitTableData(startIndex, isIncludeStartIndex = false) {
     if (startIndex === -1) return { index: - 1, chat: null }
@@ -174,47 +174,47 @@ export function findNextChatWhitTableData(startIndex, isIncludeStartIndex = fals
 }
 
 /**
- * 搜寻最后一个含有表格数据的消息，并生成提示词
- * @returns 生成的完整提示词
+ * 搜尋最後一個含有表格數據的消息，並生成提示詞
+ * @returns 生成的完整提示詞
  */
 export function initTableData(eventData) {
     const allPrompt = USER.tableBaseSetting.message_template.replace('{{tableData}}', getTablePrompt(eventData))
-    const promptContent = replaceUserTag(allPrompt)  //替换所有的<user>标签
+    const promptContent = replaceUserTag(allPrompt)  //替換所有的<user>標籤
     console.log("完整提示", promptContent)
     return promptContent
 }
 
 /**
- * 获取表格相关提示词
- * @returns {string} 表格相关提示词
+ * 獲取表格相關提示詞
+ * @returns {string} 表格相關提示詞
  */
 export function getTablePrompt(eventData, isPureData = false) {
     const lastSheetsPiece = BASE.getReferencePiece()
     if(!lastSheetsPiece) return ''
-    console.log("获取到的参考表格数据", lastSheetsPiece)
+    console.log("獲取到的參考表格數據", lastSheetsPiece)
     return getTablePromptByPiece(lastSheetsPiece, isPureData)
 }
 
 /**
- * 通过piece获取表格相关提示词
+ * 通過piece獲取表格相關提示詞
  * @param {Object} piece 聊天片段
- * @returns {string} 表格相关提示词
+ * @returns {string} 表格相關提示詞
  */
 export function getTablePromptByPiece(piece, isPureData = false) {
     const {hash_sheets} = piece
     const sheets = BASE.hashSheetsToSheets(hash_sheets)
         .filter(sheet => sheet.enable)
         .filter(sheet => sheet.sendToContext !== false);
-    console.log("构建提示词时的信息 (已过滤)", hash_sheets, sheets)
+    console.log("構建提示詞時的信息 (已過濾)", hash_sheets, sheets)
     const customParts = isPureData ? ['title', 'headers', 'rows'] : ['title', 'node', 'headers', 'rows', 'editRules'];
     const sheetDataPrompt = sheets.map((sheet, index) => sheet.getTableText(index, customParts, piece)).join('\n')
     return sheetDataPrompt
 }
 
 /**
- * 将匹配到的整体字符串转化为单个语句的数组
- * @param {string[]} matches 匹配到的整体字符串
- * @returns 单条执行语句数组
+ * 將匹配到的整體字符串轉化為單個語句的數組
+ * @param {string[]} matches 匹配到的整體字符串
+ * @returns 單條執行語句數組
  */
 function handleTableEditTag(matches) {
     const functionRegex = /(updateRow|insertRow|deleteRow)\(/g;
@@ -225,11 +225,11 @@ function handleTableEditTag(matches) {
         while ((match = functionRegex.exec(input)) !== null) {
             positions.push({
                 index: match.index,
-                name: match[1].replace("Row", "") // 转换成 update/insert/delete
+                name: match[1].replace("Row", "") // 轉換成 update/insert/delete
             });
         }
 
-        // 合并函数片段和位置
+        // 合併函數片段和位置
         for (let i = 0; i < positions.length; i++) {
             const start = positions[i].index;
             const end = i + 1 < positions.length ? positions[i + 1].index : input.length;
@@ -237,7 +237,7 @@ function handleTableEditTag(matches) {
             const lastParenIndex = fullCall.lastIndexOf(")");
 
             if (lastParenIndex !== -1) {
-                const sliced = fullCall.slice(0, lastParenIndex); // 去掉最后一个 )
+                const sliced = fullCall.slice(0, lastParenIndex); // 去掉最後一個 )
                 const argsPart = sliced.slice(sliced.indexOf("(") + 1);
                 const args = argsPart.match(/("[^"]*"|\{.*\}|[0-9]+)/g)?.map(s => s.trim());
                 if(!args) continue
@@ -254,9 +254,9 @@ function handleTableEditTag(matches) {
 }
 
 /**
- * 检查表格编辑字符串是否改变
- * @param {Chat} chat 单个聊天对象
- * @param {string[]} matches 新的匹配对象
+ * 檢查表格編輯字符串是否改變
+ * @param {Chat} chat 單個聊天對象
+ * @param {string[]} matches 新的匹配對象
  * @returns
  */
 function isTableEditStrChanged(chat, matches) {
@@ -279,87 +279,87 @@ function clearEmpty() {
 
 
 /**
- * 处理文本内的表格编辑事件
- * @param {Chat} chat 单个聊天对象
+ * 處理文本內的表格編輯事件
+ * @param {Chat} chat 單個聊天對象
  * @param {number} mesIndex 修改的消息索引
- * @param {boolean} ignoreCheck 是否跳过重复性检查
+ * @param {boolean} ignoreCheck 是否跳過重複性檢查
  * @returns
  */
 export function handleEditStrInMessage(chat, mesIndex = -1, ignoreCheck = false) {
     parseTableEditTag(chat, mesIndex, ignoreCheck)
-    updateSystemMessageTableStatus();   // 新增代码，将表格数据状态更新到系统消息中
+    updateSystemMessageTableStatus();   // 新增代碼，將表格數據狀態更新到系統消息中
     //executeTableEditTag(chat, mesIndex)
 }
 
 /**
- * 解析回复中的表格编辑标签
- * @param {*} piece 单个聊天对象
+ * 解析回覆中的表格編輯標籤
+ * @param {*} piece 單個聊天對象
  * @param {number} mesIndex 修改的消息索引
- * @param {boolean} ignoreCheck 是否跳过重复性检查
+ * @param {boolean} ignoreCheck 是否跳過重複性檢查
  */
 export function parseTableEditTag(piece, mesIndex = -1, ignoreCheck = false) {
     const { matches } = getTableEditTag(piece.mes)
     if (!ignoreCheck && !isTableEditStrChanged(piece, matches)) return false
     const tableEditActions = handleTableEditTag(matches)
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
-    console.log("解析到的表格编辑指令", tableEditActions)
+    console.log("解析到的表格編輯指令", tableEditActions)
 
-    // 获取上一个表格数据
+    // 獲取上一個表格數據
     const { piece: prePiece } = mesIndex === -1 ? BASE.getLastSheetsPiece(1) : BASE.getLastSheetsPiece(mesIndex - 1, 1000, false)
     const sheets = BASE.hashSheetsToSheets(prePiece.hash_sheets).filter(sheet => sheet.enable)
-    console.log("执行指令时的信息", sheets)
+    console.log("執行指令時的信息", sheets)
     for (const EditAction of sortActions(tableEditActions)) {
         executeAction(EditAction, sheets)
     }
     sheets.forEach(sheet => sheet.save(piece, true))
     console.log("聊天模板：", BASE.sheetsData.context)
-    console.log("获取到的表格数据", prePiece)
-    console.log("测试总chat", USER.getContext().chat)
+    console.log("獲取到的表格數據", prePiece)
+    console.log("測試總chat", USER.getContext().chat)
     return true
 }
 
 /**
- * 直接通过编辑指令字符串执行操作
- * @param {string[]} matches 编辑指令字符串
+ * 直接通過編輯指令字符串執行操作
+ * @param {string[]} matches 編輯指令字符串
  */
 export function executeTableEditActions(matches, referencePiece) {
     const tableEditActions = handleTableEditTag(matches)
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
-    console.log("解析到的表格编辑指令", tableEditActions)
+    console.log("解析到的表格編輯指令", tableEditActions)
 
-    // 核心修复：不再信任传入的 referencePiece.hash_sheets，而是直接从 BASE 获取当前激活的、唯一的 Sheet 实例。
+    // 核心修復：不再信任傳入的 referencePiece.hash_sheets，而是直接從 BASE 獲取當前激活的、唯一的 Sheet 實例。
     const sheets = BASE.getChatSheets().filter(sheet => sheet.enable)
     if (!sheets || sheets.length === 0) {
-        console.error("executeTableEditActions: 未找到任何启用的表格实例，操作中止。");
+        console.error("executeTableEditActions: 未找到任何啟用的表格實例，操作中止。");
         return false;
     }
 
-    console.log("执行指令时的信息 (来自 BASE.getChatSheets)", sheets)
+    console.log("執行指令時的信息 (來自 BASE.getChatSheets)", sheets)
     for (const EditAction of sortActions(tableEditActions)) {
         executeAction(EditAction, sheets)
     }
     
-    // 核心修复：确保修改被保存到当前最新的聊天片段中。
+    // 核心修復：確保修改被保存到當前最新的聊天片段中。
     const { piece: currentPiece } = USER.getChatPiece();
     if (!currentPiece) {
-        console.error("executeTableEditActions: 无法获取当前聊天片段，保存操作失败。");
+        console.error("executeTableEditActions: 無法獲取當前聊天片段，保存操作失敗。");
         return false;
     }
     sheets.forEach(sheet => sheet.save(currentPiece, true))
 
     console.log("聊天模板：", BASE.sheetsData.context)
-    console.log("测试总chat", USER.getContext().chat)
+    console.log("測試總chat", USER.getContext().chat)
     return true // 返回 true 表示成功
 }
 
 /**
- * 执行单个action指令
+ * 執行單個action指令
  */
 function executeAction(EditAction, sheets) {
     const action = EditAction.action
     const sheet = sheets[action.tableIndex]
     if (!sheet) {
-        console.error("表格不存在，无法执行编辑操作", EditAction);
+        console.error("表格不存在，無法執行編輯操作", EditAction);
         return -1;
     }
 
@@ -369,7 +369,7 @@ function executeAction(EditAction, sheets) {
     }
     switch (EditAction.type) {
         case 'update':
-            // 执行更新操作
+            // 執行更新操作
             const rowIndex = action.rowIndex ? parseInt(action.rowIndex):0
             if(rowIndex >= sheet.getRowCount()-1) return executeAction({...EditAction, type:'insert'}, sheets)
             if(!action?.data) return
@@ -380,7 +380,7 @@ function executeAction(EditAction, sheets) {
             })
             break
         case 'insert': {
-            // 执行插入操作
+            // 執行插入操作
             const cell = sheet.findCellByPosition(sheet.getRowCount() - 1, 0)
             if (!cell) return -1
             cell.newAction(Cell.CellAction.insertDownRow, {}, false)
@@ -394,25 +394,25 @@ function executeAction(EditAction, sheets) {
         }
             break
         case 'delete':
-            // 执行删除操作
+            // 執行刪除操作
             const deleteRow = parseInt(action.rowIndex) + 1
             const cell = sheet.findCellByPosition(deleteRow, 0)
             if (!cell) return -1
             cell.newAction(Cell.CellAction.deleteSelfRow, {}, false)
             break
     }
-    console.log("执行表格编辑操作", EditAction)
+    console.log("執行表格編輯操作", EditAction)
     return 1
 }
 
 
 /**
- * 为actions排序
+ * 為actions排序
  * @param {Object[]} actions 要排序的actions
- * @returns 排序后的actions
+ * @returns 排序後的actions
  */
 function sortActions(actions) {
-    // 定义排序优先级
+    // 定義排序優先級
     const priority = {
         update: 0,
         insert: 1,
@@ -422,8 +422,8 @@ function sortActions(actions) {
 }
 
 /**
- * 格式化参数
- * @description 将参数数组中的字符串转换为数字或对象
+ * 格式化參數
+ * @description 將參數數組中的字符串轉換為數字或對象
  * @param {string[]} paramArray
  * @returns
  */
@@ -445,15 +445,15 @@ function formatParams(paramArray) {
             return parsed;
         }
 
-        // 其他情况都返回字符串
+        // 其他情況都返回字符串
         return trimmed;
     });
 }
 
 /**
- * 分类参数
- * @param {string[]} param 参数
- * @returns {Object} 分类后的参数对象
+ * 分類參數
+ * @param {string[]} param 參數
+ * @returns {Object} 分類後的參數對象
  */
 function classifyParams(param) {
     const action = {};
@@ -469,13 +469,13 @@ function classifyParams(param) {
 }
 
 /**
- * 执行回复中得编辑标签
- * @param {Chat} chat 单个聊天对象
+ * 執行回覆中得編輯標籤
+ * @param {Chat} chat 單個聊天對象
  * @param {number} mesIndex 修改的消息索引
  */
 function executeTableEditTag(chat, mesIndex = -1, ignoreCheck = false) {
 
-    // 如果不是最新的消息，则更新接下来的表格
+    // 如果不是最新的消息，則更新接下來的表格
     if (mesIndex !== -1) {
         const { index, chat: nextChat } = findNextChatWhitTableData(mesIndex)
         if (index !== -1) handleEditStrInMessage(nextChat, index, true)
@@ -483,15 +483,15 @@ function executeTableEditTag(chat, mesIndex = -1, ignoreCheck = false) {
 }
 
 /**
- * 干运行获取插入action的插入位置和表格插入更新内容
+ * 幹運行獲取插入action的插入位置和表格插入更新內容
  */
 function dryRunExecuteTableEditTag() {
-    // TODO 使用新的Sheet系统处理表格编辑
+    // TODO 使用新的Sheet系統處理表格編輯
 }
 
 /**
- * 获取生成的操作函数字符串
- * @returns 生成的操作函数字符串
+ * 獲取生成的操作函數字符串
+ * @returns 生成的操作函數字符串
  */
 export function getTableEditActionsStr() {
     const tableEditActionsStr = DERIVED.any.tableEditActions.filter(action => action.able && action.type !== 'Comment').map(tableEditAction => tableEditAction.format()).join('\n')
@@ -499,17 +499,17 @@ export function getTableEditActionsStr() {
 }
 
 /**
- * 替换聊天中的TableEdit标签内的内容
- * @param {*} chat 聊天对象
+ * 替換聊天中的TableEdit標籤內的內容
+ * @param {*} chat 聊天對象
  */
 export function replaceTableEditTag(chat, newContent) {
-    // 处理 mes
+    // 處理 mes
     if (/<tableEdit>.*?<\/tableEdit>/gs.test(chat.mes)) {
         chat.mes = chat.mes.replace(/<tableEdit>(.*?)<\/tableEdit>/gs, `<tableEdit>${newContent}</tableEdit>`);
     } else {
         chat.mes += `\n<tableEdit>${newContent}</tableEdit>`;
     }
-    // 处理 swipes
+    // 處理 swipes
     if (chat.swipes != null && chat.swipe_id != null)
         if (/<tableEdit>.*?<\/tableEdit>/gs.test(chat.swipes[chat.swipe_id])) {
             chat.swipes[chat.swipe_id] = chat.swipes[chat.swipe_id].replace(/<tableEdit>(.*?)<\/tableEdit>/gs, `<tableEdit>\n${newContent}\n</tableEdit>`);
@@ -520,7 +520,7 @@ export function replaceTableEditTag(chat, newContent) {
 }
 
 /**
- * 读取设置中的注入角色
+ * 讀取設置中的注入角色
  * @returns 注入角色
  */
 function getMesRole() {
@@ -535,31 +535,31 @@ function getMesRole() {
 }
 
 /**
- * 注入表格总体提示词
+ * 注入表格總體提示詞
  * @param {*} eventData
  * @returns
  */
 async function onChatCompletionPromptReady(eventData) {
     try {
-        // 优先处理分步填表模式
+        // 優先處理分步填表模式
         if (USER.tableBaseSetting.step_by_step === true) {
-            // 仅当插件和AI读表功能开启,注入模式不是关闭注入时才注入
+            // 僅當插件和AI讀表功能開啟,注入模式不是關閉注入時才注入
             if (USER.tableBaseSetting.isExtensionAble === true && USER.tableBaseSetting.isAiReadTable === true && USER.tableBaseSetting.injection_mode !== "injection_off") {
-                const tableData = getTablePrompt(eventData, true); // 获取纯净数据
-                if (tableData) { // 确保有内容可注入
-                    const finalPrompt = `以下是通过表格记录的当前场景信息以及历史记录信息，你需要以此为参考进行思考：\n${tableData}`;
+                const tableData = getTablePrompt(eventData, true); // 獲取純淨數據
+                if (tableData) { // 確保有內容可注入
+                    const finalPrompt = `以下是通過表格記錄的當前場景信息以及歷史記錄信息，你需要以此為參考進行思考：\n${tableData}`;
                     if (USER.tableBaseSetting.deep === 0) {
                         eventData.chat.push({ role: getMesRole(), content: finalPrompt });
                     } else {
                         eventData.chat.splice(-USER.tableBaseSetting.deep, 0, { role: getMesRole(), content: finalPrompt });
                     }
-                    console.log("分步填表模式：注入只读表格数据", eventData.chat);
+                    console.log("分步填表模式：注入只讀表格數據", eventData.chat);
                 }
             }
-            return; // 处理完分步模式后直接退出，不执行后续的常规注入
+            return; // 處理完分步模式後直接退出，不執行後續的常規注入
         }
 
-        // 常规模式的注入逻辑
+        // 常規模式的注入邏輯
         if (eventData.dryRun === true ||
             USER.tableBaseSetting.isExtensionAble === false ||
             USER.tableBaseSetting.isAiReadTable === false ||
@@ -567,7 +567,7 @@ async function onChatCompletionPromptReady(eventData) {
             return;
         }
 
-        console.log("生成提示词前", USER.getContext().chat)
+        console.log("生成提示詞前", USER.getContext().chat)
         const promptContent = initTableData(eventData)
         if (USER.tableBaseSetting.deep === 0)
             eventData.chat.push({ role: getMesRole(), content: promptContent })
@@ -576,31 +576,31 @@ async function onChatCompletionPromptReady(eventData) {
 
         updateSheetsView()
     } catch (error) {
-        EDITOR.error(`记忆插件：表格数据注入失败\n原因：`,error.message, error);
+        EDITOR.error(`記憶插件：表格數據注入失敗\n原因：`,error.message, error);
     }
-    console.log("注入表格总体提示词", eventData.chat)
+    console.log("注入表格總體提示詞", eventData.chat)
 }
 
 /**
-  * 宏获取提示词
+  * 宏獲取提示詞
   */
 function getMacroPrompt() {
     try {
         if (USER.tableBaseSetting.isExtensionAble === false || USER.tableBaseSetting.isAiReadTable === false) return ""
         if (USER.tableBaseSetting.step_by_step === true) {
             const promptContent = replaceUserTag(getTablePrompt(undefined, true))
-            return `以下是通过表格记录的当前场景信息以及历史记录信息，你需要以此为参考进行思考：\n${promptContent}`
+            return `以下是通過表格記錄的當前場景信息以及歷史記錄信息，你需要以此為參考進行思考：\n${promptContent}`
         }
         const promptContent = initTableData()
         return promptContent
     }catch (error) {
-        EDITOR.error(`记忆插件：宏提示词注入失败\n原因：`, error.message, error);
+        EDITOR.error(`記憶插件：宏提示詞注入失敗\n原因：`, error.message, error);
         return ""
     }
 }
 
 /**
-  * 宏获取表格提示词
+  * 宏獲取表格提示詞
   */
 function getMacroTablePrompt() {
     try {
@@ -612,14 +612,14 @@ function getMacroTablePrompt() {
         const promptContent = replaceUserTag(getTablePrompt())
         return promptContent
     }catch (error) {
-        EDITOR.error(`记忆插件：宏提示词注入失败\n原因：`, error.message, error);
+        EDITOR.error(`記憶插件：宏提示詞注入失敗\n原因：`, error.message, error);
         return ""
     }
 }
 
 /**
- * 去掉编辑指令两端的空格和注释标签
- * @param {string} str 输入的编辑指令字符串
+ * 去掉編輯指令兩端的空格和註釋標籤
+ * @param {string} str 輸入的編輯指令字符串
  * @returns
  */
 function trimString(str) {
@@ -633,9 +633,9 @@ function trimString(str) {
 }
 
 /**
- * 获取表格的tableEdit标签内的内容
+ * 獲取表格的tableEdit標籤內的內容
  * @param {string} mes 消息正文字符串
- * @returns {matches} 匹配到的内容数组
+ * @returns {matches} 匹配到的內容數組
  */
 
 export function getTableEditTag(mes) {
@@ -650,7 +650,7 @@ export function getTableEditTag(mes) {
 }
 
 /**
- * 消息编辑时触发
+ * 消息編輯時觸發
  * @param this_edit_mes_id 此消息的ID
  */
 async function onMessageEdited(this_edit_mes_id) {
@@ -660,19 +660,19 @@ async function onMessageEdited(this_edit_mes_id) {
     try {
         handleEditStrInMessage(chat, parseInt(this_edit_mes_id))
     } catch (error) {
-        EDITOR.error("记忆插件：表格编辑失败\n原因：", error.message, error)
+        EDITOR.error("記憶插件：表格編輯失敗\n原因：", error.message, error)
     }
     updateSheetsView()
 }
 
 /**
- * 消息接收时触发
+ * 消息接收時觸發
  * @param {number} chat_id 此消息的ID
  */
 async function onMessageReceived(chat_id) {
     if (USER.tableBaseSetting.isExtensionAble === false) return
     if (USER.tableBaseSetting.step_by_step === true && USER.getContext().chat.length > 2) {
-        TableTwoStepSummary("auto");  // 请勿使用await，否则会导致主进程阻塞引起的连锁bug
+        TableTwoStepSummary("auto");  // 請勿使用await，否則會導致主進程阻塞引起的連鎖bug
     } else {
         if (USER.tableBaseSetting.isAiWriteTable === false) return
         const chat = USER.getContext().chat[chat_id];
@@ -680,7 +680,7 @@ async function onMessageReceived(chat_id) {
         try {
             handleEditStrInMessage(chat)
         } catch (error) {
-            EDITOR.error("记忆插件：表格自动更改失败\n原因：", error.message, error)
+            EDITOR.error("記憶插件：表格自動更改失敗\n原因：", error.message, error)
         }
     }
 
@@ -690,7 +690,7 @@ async function onMessageReceived(chat_id) {
 /**
  * 解析字符串中所有 {{GET::...}} 宏
  * @param {string} text - 需要解析的文本
- * @returns {string} - 解析并替换宏之后的文本
+ * @returns {string} - 解析並替換宏之後的文本
  */
 function resolveTableMacros(text) {
     if (typeof text !== 'string' || !text.includes('{{GET::')) {
@@ -708,20 +708,20 @@ function resolveTableMacros(text) {
         try {
             const cell = targetTable.getCellFromAddress(cellAddress);
             const cellValue = cell ? cell.data.value : undefined;
-            return cellValue !== undefined ? cellValue : `<span style="color: orange">[GET: 在 "${tableName}" 中未找到单元格 "${cellAddress}"]</span>`;
+            return cellValue !== undefined ? cellValue : `<span style="color: orange">[GET: 在 "${tableName}" 中未找到單元格 "${cellAddress}"]</span>`;
         } catch (error) {
             console.error(`Error resolving GET macro for ${tableName}:${cellAddress}`, error);
-            return `<span style="color: red">[GET: 处理时出错]</span>`;
+            return `<span style="color: red">[GET: 處理時出錯]</span>`;
         }
     });
 }
 
 /**
- * 聊天变化时触发
+ * 聊天變化時觸發
  */
 async function onChatChanged() {
     try {
-        // 更新表格视图
+        // 更新表格視圖
         updateSheetsView();
 
         // 在聊天消息中渲染宏
@@ -738,61 +738,61 @@ async function onChatChanged() {
         });
 
     } catch (error) {
-        EDITOR.error("记忆插件：处理聊天变更失败\n原因：", error.message, error)
+        EDITOR.error("記憶插件：處理聊天變更失敗\n原因：", error.message, error)
     }
 }
 
 
 /**
- * 滑动切换消息事件
+ * 滑動切換消息事件
  */
 async function onMessageSwiped(chat_id) {
     if (USER.tableBaseSetting.isExtensionAble === false || USER.tableBaseSetting.isAiWriteTable === false) return
     const chat = USER.getContext().chat[chat_id];
-    console.log("滑动切换消息", chat)
+    console.log("滑動切換消息", chat)
     if (!chat.swipe_info[chat.swipe_id]) return
     try {
         handleEditStrInMessage(chat)
     } catch (error) {
-        EDITOR.error("记忆插件：swipe切换失败\n原因：", error.message, error)
+        EDITOR.error("記憶插件：swipe切換失敗\n原因：", error.message, error)
     }
 
     updateSheetsView()
 }
 
 /**
- * 恢复指定层数的表格
+ * 恢復指定層數的表格
  */
 export async function undoSheets(deep) {
     const {piece, deep:findDeep} = BASE.getLastSheetsPiece(deep)
     if(findDeep === -1) return 
-    console.log("撤回表格数据", piece, findDeep)
+    console.log("撤回表格數據", piece, findDeep)
     handleEditStrInMessage(piece, findDeep, true)
     updateSheetsView()
 }
 
 /**
- * 更新新表格视图
- * @description 更新表格视图，使用新的Sheet系统
+ * 更新新表格視圖
+ * @description 更新表格視圖，使用新的Sheet系統
  * @returns {Promise<*[]>}
  */
 async function updateSheetsView(mesId) {
     try{
-       // 刷新表格视图
-        console.log("========================================\n更新表格视图")
+       // 刷新表格視圖
+        console.log("========================================\n更新表格視圖")
         refreshTempView(true)
-        console.log("========================================\n更新表格内容视图")
+        console.log("========================================\n更新表格內容視圖")
         BASE.refreshContextView(mesId)
 
-        // 更新系统消息中的表格状态
+        // 更新系統消息中的表格狀態
         updateSystemMessageTableStatus(); 
     }catch (error) {
-        EDITOR.error("记忆插件：更新表格视图失败\n原因：", error.message, error)
+        EDITOR.error("記憶插件：更新表格視圖失敗\n原因：", error.message, error)
     }
 }
 
 /**
- * 打开表格drawer
+ * 打開表格drawer
  */
 export function openDrawer() {
     const drawer = $('#table_database_settings_drawer .drawer-toggle')
@@ -804,123 +804,123 @@ export function openDrawer() {
 }
 
 /**
- * 获取是新版还是旧版drawer
+ * 獲取是新版還是舊版drawer
  */
 export function isDrawerNewVersion() {
     return !!applicationFunctionManager.doNavbarIconClick
 }
 
 jQuery(async () => {
-    // 注册API
+    // 註冊API
     window.stMemoryEnhancement = {
         ext_getAllTables,
         ext_exportAllTablesAsJson,
         VERSION,
     };
 
-    // 版本检查
+    // 版本檢查
     fetch("http://api.muyoo.com.cn/check-version", {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientVersion: VERSION, user: USER.getContext().name1 })
     }).then(res => res.json()).then(res => {
         if (res.success) {
             if (!res.isLatest) {
                 $("#tableUpdateTag").show()
-                $("#setting_button_new_tag").show() // 显示设置按钮的New标记
+                $("#setting_button_new_tag").show() // 顯示設置按鈕的New標記
             }
             if (res.toastr) EDITOR.warning(res.toastrText)
             if (res.message) $("#table_message_tip").html(res.message)
         }
     })
 
-    $('.extraMesButtons').append('<div title="查看表格" class="mes_button open_table_by_id">表格</div>');
+    $('.extraMesButtons').append('<div title="查看錶格" class="mes_button open_table_by_id">表格</div>');
 
-    // 分离手机和电脑事件
+    // 分離手機和電腦事件
     if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-        console.log("手机端")
-        // 手机端事件
+        console.log("手機端")
+        // 手機端事件
     } else {
-        console.log("电脑端")
-        // 电脑端事件
+        console.log("電腦端")
+        // 電腦端事件
         initTest();
     }
 
-    // 开始添加各部分的根DOM
-    // 添加表格编辑工具栏
+    // 開始添加各部分的根DOM
+    // 添加表格編輯工具欄
     $('#translation_container').after(await SYSTEM.getTemplate('index'));
-    // 添加顶部表格管理工具弹窗
+    // 添加頂部表格管理工具彈窗
     $('#extensions-settings-button').after(await SYSTEM.getTemplate('appHeaderTableDrawer'));
 
-    // 应用程序启动时加载设置
+    // 應用程序啟動時加載設置
     loadSettings();
 
-    // 表格弹出窗
+    // 表格彈出窗
     $(document).on('click', '.open_table_by_id', function () {
         const messageId = parseInt($(this).closest('.mes').attr('mesid'))
         if (USER.getContext().chat[messageId].is_user === true) {
-            toastr.warning('用户消息不支持表格编辑')
+            toastr.warning('用戶消息不支持表格編輯')
             return
         }
         BASE.refreshContextView(messageId)
         openDrawer()
     })
 
-    // 注册宏
+    // 註冊宏
     USER.getContext().registerMacro("tablePrompt", () =>getMacroPrompt())
     USER.getContext().registerMacro("tableData", () =>getMacroTablePrompt())
     USER.getContext().registerMacro("GET_ALL_TABLES_JSON", () => {
         try {
             const jsonData = ext_exportAllTablesAsJson();
             if (Object.keys(jsonData).length === 0) {
-                return "{}"; // 如果没有数据，返回一个空的JSON对象
+                return "{}"; // 如果沒有數據，返回一個空的JSON對象
             }
-            // 返回JSON字符串，不带额外的格式化，以便在代码中直接使用
+            // 返回JSON字符串，不帶額外的格式化，以便在代碼中直接使用
             return JSON.stringify(jsonData);
         } catch (error) {
-            console.error("GET_ALL_TABLES_JSON 宏执行出错:", error);
-            EDITOR.error("导出所有表格数据时出错。","",error);
-            return "{}"; // 出错时返回空JSON对象
+            console.error("GET_ALL_TABLES_JSON 宏執行出錯:", error);
+            EDITOR.error("導出所有表格數據時出錯。","",error);
+            return "{}"; // 出錯時返回空JSON對象
         }
     });
 
-    // 设置表格编辑按钮
-    console.log("设置表格编辑按钮", applicationFunctionManager.doNavbarIconClick)
+    // 設置表格編輯按鈕
+    console.log("設置表格編輯按鈕", applicationFunctionManager.doNavbarIconClick)
     if (isDrawerNewVersion()) {
         $('#table_database_settings_drawer .drawer-toggle').on('click', applicationFunctionManager.doNavbarIconClick);
     }else{
         $('#table_drawer_content').attr('data-slide-toggle', 'hidden').css('display', 'none');
         $('#table_database_settings_drawer .drawer-toggle').on('click', openAppHeaderTableDrawer);
     }
-    // // 设置表格编辑按钮
+    // // 設置表格編輯按鈕
     // $(document).on('click', '.tableEditor_editButton', function () {
-    //     let index = $(this).data('index'); // 获取当前点击的索引
+    //     let index = $(this).data('index'); // 獲取當前點擊的索引
     //     openTableSettingPopup(index);
     // })
-    // 点击表格渲染样式设置按钮
+    // 點擊表格渲染樣式設置按鈕
     $(document).on('click', '.tableEditor_renderButton', function () {
         openTableRendererPopup();
     })
-    // 点击打开查看表格日志按钮
+    // 點擊打開查看錶格日誌按鈕
     $(document).on('click', '#table_debug_log_button', function () {
         openTableDebugLogPopup();
     })
-    // 对话数据表格弹出窗
+    // 對話數據表格彈出窗
     $(document).on('click', '.open_table_by_id', function () {
         const messageId = $(this).closest('.mes').attr('mesid');
         initRefreshTypeSelector();
     })
-    // 设置表格开启开关
+    // 設置表格開啟開關
     $(document).on('change', '.tableEditor_switch', function () {
-        let index = $(this).data('index'); // 获取当前点击的索引
+        let index = $(this).data('index'); // 獲取當前點擊的索引
         const tableStructure = findTableStructureByIndex(index);
         tableStructure.enable = $(this).prop('checked');
     })
 
-    initAppHeaderTableDrawer().then();  // 初始化表格编辑器
-    functionToBeRegistered()    // 注册用于调试的各种函数
+    initAppHeaderTableDrawer().then();  // 初始化表格編輯器
+    functionToBeRegistered()    // 註冊用於調試的各種函數
 
-    executeTranslation(); // 执行翻译函数
+    executeTranslation(); // 執行翻譯函數
 
-    // 监听主程序事件
+    // 監聽主程序事件
     APP.eventSource.on(APP.event_types.CHARACTER_MESSAGE_RENDERED, onMessageReceived);
     APP.eventSource.on(APP.event_types.CHAT_COMPLETION_PROMPT_READY, onChatCompletionPromptReady);
     APP.eventSource.on(APP.event_types.CHAT_CHANGED, onChatChanged);
@@ -929,5 +929,5 @@ jQuery(async () => {
     APP.eventSource.on(APP.event_types.MESSAGE_DELETED, onChatChanged);
 
     
-    console.log("______________________记忆插件：加载完成______________________")
+    console.log("______________________記憶插件：加載完成______________________")
 });
